@@ -459,6 +459,103 @@
       font-size: 1.02rem;
     }
 
+    .class-chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+
+    .class-chip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e6f4fa;
+      border: 1.5px solid #96c7dc;
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .class-chip-item.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(16, 73, 82, 0.25);
+    }
+
+    .class-chip-remove {
+      background: rgba(217, 72, 72, 0.16);
+      color: #b83232;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .class-chip-item.active .class-chip-remove {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .class-chip-remove:hover {
+      background: #d94848;
+      color: #ffffff;
+    }
+
+    .stats-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stats-filter-select {
+      padding: 7px 12px;
+      border: 1.5px solid #96c7dc;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .delete-student-btn {
+      background: #fff5f5;
+      color: #c92a2a;
+      border: 1.5px solid #ffa8a8;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .delete-student-btn:hover {
+      background: #e03131;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
     .stats-btn:hover {
       background-color: #237032;
       transform: translateY(-1px);
@@ -1741,7 +1838,7 @@
         <div class="bonus-counter" title="Додатковий рахунок за 5 таємничих елементів на фоні">❄️ Бонуси: <span id="bonusStars">0</span> / 5</div>
         <button class="sound-btn" id="soundToggleBtn" type="button" title="Увімкнути або вимкнути звукові сигнали">🔊 Звук</button>
         <button class="teacher-mode-btn" id="teacherModeBtn" type="button">Режим учителя</button>
-        <button class="class-code-btn" id="classCodeBtn" type="button" title="Задати або змінити код класу для входу учнів">🔑 Код класу: <span id="headerClassCodeLabel">2-А</span></button>
+        <button class="class-code-btn" id="classCodeBtn" type="button" title="Керування класами та кодами доступу для учнів">🔑 Класи (<span id="headerClassCodeLabel">1</span>)</button>
         <button class="stats-btn" id="statsBtn" type="button" title="Переглянути статистику проходження учнів">📊 Статистика</button>
         <button class="reset-btn" id="resetBtn" type="button" title="Скинути прогрес поточного учня">🔄 Скинути</button>
       </div>
@@ -1849,20 +1946,21 @@
     </div>
   </div>
 
-  <!-- Модальне вікно налаштування коду класу (для вчителя) -->
+  <!-- Модальне вікно керування класами та їх кодами (для вчителя) -->
   <div class="modal" id="classCodeModal" role="dialog" aria-modal="true" aria-labelledby="classCodeModalTitle">
     <div class="modal-content password-modal-content">
       <button class="close-btn" id="closeClassCodeModal" type="button" aria-label="Закрити">&times;</button>
       <div class="gift-wrapper">
         <div class="gift-box" aria-hidden="true">🔑</div>
       </div>
-      <h2 id="classCodeModalTitle">Код класу для учнів</h2>
-      <p>Учні вводять цей код разом зі своїм іменем під час входу до адвент-календаря. Ви можете змінити його у будь-який момент.</p>
-      <input type="text" id="teacherClassCodeInput" class="text-input" placeholder="Наприклад: 2-А або ЗИМА2026" maxlength="24" autocomplete="off" style="text-align:center;font-weight:800;font-size:1.1rem;">
+      <h2 id="classCodeModalTitle">Класи та коди доступу</h2>
+      <p>Створіть коди для різних класів (наприклад, <strong>2-А</strong>, <strong>2-Б</strong>, <strong>2-В</strong>). Учні зможуть увійти за будь-яким активним кодом класу.</p>
+      <div class="class-chips-container" id="teacherClassChipsList"></div>
+      <input type="text" id="teacherClassCodeInput" class="text-input" placeholder="Новий код класу (напр.: 2-Б)" maxlength="24" autocomplete="off" style="text-align:center;font-weight:800;font-size:1.05rem;">
       <div class="feedback-msg" id="classCodeFeedback"></div>
       <div class="password-actions">
         <button type="button" class="option-btn btn-secondary-outline" id="generateRandomCodeBtn">🎲 Згенерувати</button>
-        <button type="button" class="option-btn btn-primary-solid" id="saveClassCodeBtn">💾 Зберегти код</button>
+        <button type="button" class="option-btn btn-primary-solid" id="saveClassCodeBtn">➕ Додати клас</button>
       </div>
     </div>
   </div>
@@ -1874,8 +1972,15 @@
       <h2 id="statsModalTitle">📊 Статистика проходження учнів</h2>
 
       <div class="class-code-banner">
-        <span>🔑 Активний код класу: <strong id="statsClassCodeDisplay">2-А</strong></span>
-        <button type="button" class="option-btn btn-secondary-outline" id="statsChangeCodeBtn" style="padding:6px 12px;font-size:0.86rem;">✏️ Змінити код</button>
+        <span>🔑 Створені класи: <strong id="statsClassCodeDisplay">2-А</strong></span>
+        <button type="button" class="option-btn btn-secondary-outline" id="statsChangeCodeBtn" style="padding:6px 12px;font-size:0.86rem;">➕ Керувати класами</button>
+      </div>
+
+      <div class="stats-filter-row">
+        <label for="statsClassFilterSelect" style="font-weight:700;color:var(--primary-dark);font-size:0.9rem;">Фільтр за класом:</label>
+        <select id="statsClassFilterSelect" class="stats-filter-select">
+          <option value="ALL">Усі класи</option>
+        </select>
       </div>
 
       <div class="stats-summary-grid">
@@ -1898,10 +2003,11 @@
           <thead>
             <tr>
               <th>Учень / Учениця</th>
-              <th>Код класу</th>
-              <th>Основні зірочки</th>
+              <th>Клас</th>
+              <th>Зірочки</th>
               <th>Бонуси</th>
               <th>Поточний етап</th>
+              <th>Дія</th>
             </tr>
           </thead>
           <tbody id="statsTableBody"></tbody>
@@ -1957,6 +2063,7 @@
     const STORAGE_STUDENTS_DB_KEY = "winterAnimalsStudentsDB_v1";
     const STORAGE_ACTIVE_STUDENT_KEY = "winterAnimalsActiveStudent_v1";
     const STORAGE_CLASS_CODE_KEY = "winterAnimalsClassCode_v1";
+    const STORAGE_CLASS_CODES_LIST_KEY = "winterAnimalsClassCodesList_v1";
     const STORAGE_TASKS_KEY = "winterAnimalsCustomTasks24";
     const STORAGE_SOUND_KEY = "winterAnimalsSoundEnabled";
 
@@ -2263,10 +2370,32 @@
       return {};
     }
 
+    function loadClassCodesList() {
+      let list = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_CLASS_CODES_LIST_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            list = parsed.map(c => String(c).trim().toUpperCase()).filter(Boolean);
+          }
+        }
+      } catch (e) {}
+      const legacySingle = (localStorage.getItem(STORAGE_CLASS_CODE_KEY) || "2-А").trim().toUpperCase();
+      if (legacySingle && !list.includes(legacySingle)) {
+        list.unshift(legacySingle);
+      }
+      if (list.length === 0) {
+        list = ["2-А"];
+      }
+      return Array.from(new Set(list));
+    }
+
     let tasks = loadTasks();
     let studentsDB = loadStudentsDB();
+    let classCodesList = loadClassCodesList();
     let activeStudentName = localStorage.getItem(STORAGE_ACTIVE_STUDENT_KEY) || "";
-    let activeClassCode = localStorage.getItem(STORAGE_CLASS_CODE_KEY) || "2-А";
+    let activeClassCode = classCodesList[0] || "2-А";
     let isTeacherMode = false;
     let isSoundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
     let currentOpenedDay = null;
@@ -2284,11 +2413,19 @@
       localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
     }
 
+    function saveClassCodesList() {
+      localStorage.setItem(STORAGE_CLASS_CODES_LIST_KEY, JSON.stringify(classCodesList));
+      if (classCodesList.length > 0) {
+        activeClassCode = classCodesList[0];
+        localStorage.setItem(STORAGE_CLASS_CODE_KEY, activeClassCode);
+      }
+    }
+
     function updateClassCodeLabels() {
       const headerLabel = document.getElementById('headerClassCodeLabel');
       const statsLabel = document.getElementById('statsClassCodeDisplay');
-      if (headerLabel) headerLabel.textContent = activeClassCode;
-      if (statsLabel) statsLabel.textContent = activeClassCode;
+      if (headerLabel) headerLabel.textContent = String(classCodesList.length);
+      if (statsLabel) statsLabel.textContent = classCodesList.join(", ");
     }
 
     function getActiveStudentRecord() {
@@ -2549,14 +2686,16 @@
     const statsBtn = document.getElementById('statsBtn');
     const resetBtn = document.getElementById('resetBtn');
 
-    // Модальне вікно коду класу
+    // Модальне вікно керування кодами класів
     const classCodeModal = document.getElementById('classCodeModal');
     const closeClassCodeModal = document.getElementById('closeClassCodeModal');
+    const teacherClassChipsList = document.getElementById('teacherClassChipsList');
     const teacherClassCodeInput = document.getElementById('teacherClassCodeInput');
     const classCodeFeedback = document.getElementById('classCodeFeedback');
     const generateRandomCodeBtn = document.getElementById('generateRandomCodeBtn');
     const saveClassCodeBtn = document.getElementById('saveClassCodeBtn');
     const statsChangeCodeBtn = document.getElementById('statsChangeCodeBtn');
+    const statsClassFilterSelect = document.getElementById('statsClassFilterSelect');
 
     // Авторизація учня
     const studentProfileBtn = document.getElementById('studentProfileBtn');
@@ -2600,9 +2739,51 @@
     const restoreDefaultTaskBtn = document.getElementById('restoreDefaultTaskBtn');
     const saveTaskEditBtn = document.getElementById('saveTaskEditBtn');
 
+    function renderTeacherClassChips() {
+      teacherClassChipsList.innerHTML = '';
+      classCodesList.forEach(code => {
+        const chip = document.createElement('div');
+        chip.className = 'class-chip-item' + (code === activeClassCode ? ' active' : '');
+        chip.title = `Клас ${code}`;
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = `🔑 ${code}`;
+        labelSpan.addEventListener('click', () => {
+          activeClassCode = code;
+          renderTeacherClassChips();
+        });
+        chip.appendChild(labelSpan);
+
+        if (classCodesList.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'class-chip-remove';
+          delBtn.title = `Видалити клас ${code}`;
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm(`Видалити код класу «${code}»? (Уже зареєстровані учні залишаться у статистиці.)`)) {
+              classCodesList = classCodesList.filter(c => c !== code);
+              saveClassCodesList();
+              updateClassCodeLabels();
+              renderTeacherClassChips();
+              if (statsModal.classList.contains('open')) {
+                openTeacherStatsModal();
+              }
+              classCodeFeedback.textContent = `Код класу «${code}» видалено.`;
+            }
+          });
+          chip.appendChild(delBtn);
+        }
+
+        teacherClassChipsList.appendChild(chip);
+      });
+    }
+
     function openClassCodeModal() {
-      teacherClassCodeInput.value = activeClassCode;
+      teacherClassCodeInput.value = '';
       classCodeFeedback.textContent = '';
+      renderTeacherClassChips();
       classCodeModal.classList.add('open');
       setTimeout(() => teacherClassCodeInput.focus(), 50);
     }
@@ -2615,23 +2796,35 @@
       const raw = teacherClassCodeInput.value.trim().toUpperCase();
       if (!raw) {
         playGentleErrorSound();
-        classCodeFeedback.textContent = "Введіть код класу (наприклад, 2-А або СНІГ26).";
+        classCodeFeedback.textContent = "Введіть код нового класу (наприклад, 2-Б або СНІГ26).";
         teacherClassCodeInput.focus();
         return;
       }
+      if (classCodesList.includes(raw)) {
+        playGentleErrorSound();
+        classCodeFeedback.textContent = `Клас «${raw}» уже створено!`;
+        teacherClassCodeInput.select();
+        return;
+      }
+      classCodesList.push(raw);
       activeClassCode = raw;
-      localStorage.setItem(STORAGE_CLASS_CODE_KEY, activeClassCode);
+      saveClassCodesList();
       updateClassCodeLabels();
+      renderTeacherClassChips();
+      teacherClassCodeInput.value = '';
+      classCodeFeedback.textContent = `Клас «${raw}» успішно додано!`;
       playStarSound(false);
-      closeClassCodeDialog();
+      if (statsModal.classList.contains('open')) {
+        openTeacherStatsModal();
+      }
     }
 
     generateRandomCodeBtn.addEventListener('click', () => {
-      const prefixes = ["ЗИМА", "ЛІС", "СНІГ", "ЗІРКА", "СОВА", "ЗАЄЦЬ"];
+      const prefixes = ["2-А", "2-Б", "2-В", "2-Г", "ЗИМА", "ЛІС", "СНІГ"];
       const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
       const num = Math.floor(10 + Math.random() * 90);
       teacherClassCodeInput.value = `${prefix}-${num}`;
-      classCodeFeedback.textContent = "Згенеровано новий код! Натисніть «Зберегти код».";
+      classCodeFeedback.textContent = "Згенеровано новий код! Натисніть «Додати клас».";
     });
 
     saveClassCodeBtn.addEventListener('click', saveTeacherClassCode);
@@ -2691,7 +2884,8 @@
         return;
       }
 
-      if (codeVal !== activeClassCode.trim().toUpperCase()) {
+      const isValidClassCode = classCodesList.some(c => c.trim().toUpperCase() === codeVal);
+      if (!isValidClassCode) {
         playGentleErrorSound();
         authFeedback.textContent = "Невірний код класу! Перевір літери й цифри та спробуй ще раз.";
         studentClassCodeInput.focus();
@@ -3205,39 +3399,118 @@
       }
     });
 
-    // Статистика вчителя
-    function openTeacherStatsModal() {
-      const allStudents = Object.values(studentsDB);
-      const completedCount = allStudents.filter(s => s.completedDays.length >= 24).length;
-      const inProgressCount = allStudents.length - completedCount;
+    // Видалення окремого учасника в режимі вчителя
+    function deleteStudentParticipant(studentName) {
+      if (!studentsDB[studentName]) return;
+      if (!confirm(`Видалити учасника «${studentName}» та весь його прогрес зі статистики?`)) {
+        return;
+      }
+      delete studentsDB[studentName];
+      saveStudentsDB();
 
-      statTotalStudents.textContent = String(allStudents.length);
+      if (activeStudentName === studentName) {
+        activeStudentName = "";
+        localStorage.removeItem(STORAGE_ACTIVE_STUDENT_KEY);
+        document.getElementById('currentStudentNameLabel').textContent = "Гість";
+        document.getElementById('diplomaRecipientInput').value = "";
+        updateStars();
+        renderSecretBonuses();
+        renderCalendar();
+      }
+
+      renderTeacherStatsTable();
+    }
+
+    function populateStatsClassFilter() {
+      const previousVal = statsClassFilterSelect.value || "ALL";
+      const allStudentCodes = Object.values(studentsDB).map(s => (s.classCode || activeClassCode).toUpperCase());
+      const combinedCodes = Array.from(new Set([...classCodesList, ...allStudentCodes]));
+
+      statsClassFilterSelect.innerHTML = '<option value="ALL">Усі класи</option>';
+      combinedCodes.forEach(code => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `Клас ${code}`;
+        statsClassFilterSelect.appendChild(opt);
+      });
+
+      if (previousVal === "ALL" || combinedCodes.includes(previousVal)) {
+        statsClassFilterSelect.value = previousVal;
+      } else {
+        statsClassFilterSelect.value = "ALL";
+      }
+    }
+
+    function renderTeacherStatsTable() {
+      const selectedClass = statsClassFilterSelect.value || "ALL";
+      const allStudents = Object.values(studentsDB);
+      const filteredStudents = selectedClass === "ALL"
+        ? allStudents
+        : allStudents.filter(s => (s.classCode || activeClassCode).toUpperCase() === selectedClass);
+
+      const completedCount = filteredStudents.filter(s => s.completedDays.length >= 24).length;
+      const inProgressCount = filteredStudents.length - completedCount;
+
+      statTotalStudents.textContent = String(filteredStudents.length);
       statCompletedStudents.textContent = String(completedCount);
       statInProgressStudents.textContent = String(inProgressCount);
 
       statsTableBody.innerHTML = '';
       updateClassCodeLabels();
-      if (allStudents.length === 0) {
-        statsTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#5a788a;padding:18px;">Поки що жоден учень не розпочав тестування.</td></tr>`;
-      } else {
-        allStudents
-          .sort((a, b) => b.completedDays.length - a.completedDays.length)
-          .forEach(student => {
-            const isFinished = student.completedDays.length >= 24;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td>${student.name}</td>
-              <td><strong>${student.classCode || activeClassCode}</strong></td>
-              <td>⭐ ${student.completedDays.length} / 24</td>
-              <td>❄️ ${student.completedBonuses.length} / 5</td>
-              <td><span class="stage-pill ${isFinished ? 'finished' : ''}">${student.lastStage || 'Початок'}</span></td>
-            `;
-            statsTableBody.appendChild(tr);
-          });
+
+      if (filteredStudents.length === 0) {
+        statsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#5a788a;padding:18px;">У цій категорії поки що немає учасників.</td></tr>`;
+        return;
       }
 
+      filteredStudents
+        .sort((a, b) => b.completedDays.length - a.completedDays.length)
+        .forEach(student => {
+          const isFinished = student.completedDays.length >= 24;
+          const tr = document.createElement('tr');
+
+          const tdName = document.createElement('td');
+          tdName.textContent = student.name;
+
+          const tdClass = document.createElement('td');
+          tdClass.innerHTML = `<strong>${student.classCode || activeClassCode}</strong>`;
+
+          const tdStars = document.createElement('td');
+          tdStars.textContent = `⭐ ${student.completedDays.length} / 24`;
+
+          const tdBonus = document.createElement('td');
+          tdBonus.textContent = `❄️ ${student.completedBonuses.length} / 5`;
+
+          const tdStage = document.createElement('td');
+          tdStage.innerHTML = `<span class="stage-pill ${isFinished ? 'finished' : ''}">${student.lastStage || 'Початок'}</span>`;
+
+          const tdAction = document.createElement('td');
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-student-btn';
+          delBtn.title = `Видалити учасника ${student.name}`;
+          delBtn.textContent = '🗑️ Видалити';
+          delBtn.addEventListener('click', () => deleteStudentParticipant(student.name));
+          tdAction.appendChild(delBtn);
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdClass);
+          tr.appendChild(tdStars);
+          tr.appendChild(tdBonus);
+          tr.appendChild(tdStage);
+          tr.appendChild(tdAction);
+          statsTableBody.appendChild(tr);
+        });
+    }
+
+    // Статистика вчителя
+    function openTeacherStatsModal() {
+      populateStatsClassFilter();
+      renderTeacherStatsTable();
       statsModal.classList.add('open');
     }
+
+    statsClassFilterSelect.addEventListener('change', renderTeacherStatsTable);
 
     statsBtn.addEventListener('click', openTeacherStatsModal);
     closeStatsModal.addEventListener('click', () => statsModal.classList.remove('open'));
@@ -3246,27 +3519,74 @@
       if (e.target === statsModal) statsModal.classList.remove('open');
     });
 
+    function formatCompletedDaysList(daysArr) {
+      if (!Array.isArray(daysArr) || daysArr.length === 0) return "Немає виконаних завдань";
+      return daysArr
+        .slice()
+        .sort((a, b) => a - b)
+        .map(d => {
+          const found = tasks.find(t => t.day === d);
+          return found ? `${d} грудня (${found.type})` : `${d} грудня`;
+        })
+        .join(", ");
+    }
+
+    function formatCompletedBonusesList(bonusIdsArr) {
+      if (!Array.isArray(bonusIdsArr) || bonusIdsArr.length === 0) return "Немає";
+      return bonusIdsArr
+        .map(id => {
+          const found = SECRET_BONUS_TASKS.find(b => b.id === id);
+          return found ? found.title : id;
+        })
+        .join(", ");
+    }
+
     exportStatsCsvBtn.addEventListener('click', () => {
+      const selectedClass = statsClassFilterSelect ? (statsClassFilterSelect.value || "ALL") : "ALL";
       const allStudents = Object.values(studentsDB);
+      const targetStudents = selectedClass === "ALL"
+        ? allStudents
+        : allStudents.filter(s => (s.classCode || activeClassCode).toUpperCase() === selectedClass);
+
       const rows = [
-        ["Ім'я учня", "Код класу", "Основні зірочки (з 24)", "Бонусні сніжинки (з 5)", "Поточний етап", "Останнє оновлення"]
+        [
+          "Учень / Учениця",
+          "Код класу",
+          "Виконані основні завдання",
+          "Виконані бонусні завдання",
+          "Основних виконано (з 24)",
+          "Бонусів виконано (з 5)",
+          "Загальна кількість виконаних завдань",
+          "Останнє оновлення"
+        ]
       ];
-      allStudents.forEach(s => {
-        rows.push([
-          `"${s.name.replace(/"/g, '""')}"`,
-          `"${(s.classCode || activeClassCode).replace(/"/g, '""')}"`,
-          s.completedDays.length,
-          s.completedBonuses.length,
-          `"${(s.lastStage || '').replace(/"/g, '""')}"`,
-          `"${(s.updatedAt || '').replace(/"/g, '""')}"`
-        ]);
-      });
+
+      targetStudents
+        .sort((a, b) => a.name.localeCompare(b.name, 'uk'))
+        .forEach(s => {
+          const daysList = Array.isArray(s.completedDays) ? s.completedDays : [];
+          const bonusesList = Array.isArray(s.completedBonuses) ? s.completedBonuses : [];
+          const totalCompleted = daysList.length + bonusesList.length;
+
+          rows.push([
+            `"${String(s.name || '').replace(/"/g, '""')}"`,
+            `"${String(s.classCode || activeClassCode).replace(/"/g, '""')}"`,
+            `"${formatCompletedDaysList(daysList).replace(/"/g, '""')}"`,
+            `"${formatCompletedBonusesList(bonusesList).replace(/"/g, '""')}"`,
+            daysList.length,
+            bonusesList.length,
+            totalCompleted,
+            `"${String(s.updatedAt || '').replace(/"/g, '""')}"`
+          ]);
+        });
+
       const csvContent = "﻿" + rows.map(r => r.join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
+      const classSuffix = selectedClass === "ALL" ? "Усі_класи" : `Клас_${selectedClass}`;
       link.href = url;
-      link.download = "Статистика_Тварини_взимку_2_клас.csv";
+      link.download = `Статистика_Тварини_взимку_${classSuffix}.csv`;
       link.click();
       URL.revokeObjectURL(url);
     });
