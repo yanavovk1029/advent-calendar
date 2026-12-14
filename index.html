@@ -2172,8 +2172,11 @@
 
   <script>
     const TEACHER_PASSWORD = "2026";
-    // За бажанням учитель може вписати свою Firebase Realtime Database URL прямо сюди:
+    // Автоматична хмарна кімната синхронізації (працює без ручних налаштувань одразу на всіх пристроях)
+    // За бажанням учитель може вказати власну Firebase Realtime Database URL у кнопці «☁️ Хмара».
     const DEFAULT_CLOUD_DB_URL = "";
+    const CLOUD_ROOM_ID = "winter_animals_advent_2026_v17";
+    const CLOUD_KV_BASE = "https://kvdb.io/winter_animals_advent_2026_v17";
     const STORAGE_CLOUD_DB_URL_KEY = "winterAnimalsCloudDbUrl_v1";
     const STORAGE_STUDENTS_DB_KEY = "winterAnimalsStudentsDB_v1";
     const STORAGE_ACTIVE_STUDENT_KEY = "winterAnimalsActiveStudent_v1";
@@ -2594,46 +2597,139 @@
       };
     }
 
+    function getCloudRoomKey() {
+      if (!cloudDbUrl) return CLOUD_ROOM_ID;
+      let hash = 2166136261;
+      for (let i = 0; i < cloudDbUrl.length; i++) {
+        hash ^= cloudDbUrl.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `${CLOUD_ROOM_ID}_${(hash >>> 0).toString(36)}`;
+    }
+
+    async function writePublicKv(subPath, dataObj) {
+      const room = getCloudRoomKey();
+      const cleanSub = String(subPath || "").replace(/^\/+|\/+$/g, "");
+      const keyName = `${room}__${cleanSub.replace(/[^a-zA-Z0-9_%-]/g, "_")}`;
+      const serialized = JSON.stringify(dataObj);
+
+      try {
+        const res1 = await fetch(`${CLOUD_KV_BASE}/${cleanSub}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: serialized
+        });
+        if (res1.ok) return true;
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(
+          `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${encodeURIComponent(keyName)}/${encodeURIComponent(serialized)}`,
+          { method: 'POST' }
+        );
+        if (res2.ok) return true;
+        const res3 = await fetch(
+          `https://keyvalue.immanuel.co/api/KeyVal/AddValue/${encodeURIComponent(keyName)}/${encodeURIComponent(serialized)}`,
+          { method: 'POST' }
+        );
+        if (res3.ok) return true;
+      } catch (e) {}
+
+      return false;
+    }
+
+    async function readPublicKv(subPath) {
+      const room = getCloudRoomKey();
+      const cleanSub = String(subPath || "").replace(/^\/+|\/+$/g, "");
+      const keyName = `${room}__${cleanSub.replace(/[^a-zA-Z0-9_%-]/g, "_")}`;
+
+      try {
+        const res1 = await fetch(`${CLOUD_KV_BASE}/${cleanSub}.json`);
+        if (res1.ok) {
+          const txt = await res1.text();
+          if (txt && txt !== "null") {
+            return JSON.parse(txt);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${encodeURIComponent(keyName)}`);
+        if (res2.ok) {
+          let rawVal = await res2.json();
+          if (typeof rawVal === "string") {
+            rawVal = rawVal.trim();
+            if (!rawVal || rawVal === "null") return null;
+            try { return JSON.parse(rawVal); } catch (e) { return null; }
+          }
+          if (rawVal && typeof rawVal === "object") return rawVal;
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
     async function pushStudentRecordToCloud(record) {
-      if (!cloudDbUrl || !record || !record.name || record.name === "Гість") return;
+      if (!record || !record.name || record.name === "Гість") return;
       const cCode = (record.classCode || activeClassCode || "2-А").trim().toUpperCase();
       const studentKey = encodeCloudKey(record.name);
       const classKey = encodeCloudKey(cCode);
-      const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
+      const payload = {
+        ...record,
+        classCode: cCode,
+        updatedTs: record.updatedTs || Date.now()
+      };
 
+      setCloudStatusUI('syncing', '☁️ Збереження...');
       try {
-        setCloudStatusUI('syncing', '☁️ Збереження...');
-        const payload = {
-          ...record,
-          classCode: cCode,
-          updatedTs: record.updatedTs || Date.now()
-        };
-        const res = await fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        setCloudStatusUI('online', '☁️ Хмара активна');
+        if (cloudDbUrl) {
+          const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
+          const res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            await writePublicKv(`students/${classKey}/${studentKey}`, payload);
+            setCloudStatusUI('online', '☁️ Хмара активна');
+            return;
+          }
+        }
+
+        const ok = await writePublicKv(`students/${classKey}/${studentKey}`, payload);
+        if (ok) {
+          setCloudStatusUI('online', '☁️ Хмара активна');
+        } else {
+          setCloudStatusUI('error', '☁️ Офлайн-режим');
+        }
       } catch (e) {
         setCloudStatusUI('error', '☁️ Офлайн-режим');
       }
     }
 
     async function pullStudentRecordFromCloud(name, classCode) {
-      if (!cloudDbUrl || !name || name === "Гість") return null;
+      if (!name || name === "Гість") return null;
       const cCode = (classCode || activeClassCode || "2-А").trim().toUpperCase();
       const studentKey = encodeCloudKey(name);
       const classKey = encodeCloudKey(cCode);
-      const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
 
+      setCloudStatusUI('syncing', '☁️ Завантаження...');
       try {
-        setCloudStatusUI('syncing', '☁️ Завантаження...');
-        const res = await fetch(endpoint);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const remoteData = await res.json();
+        let remoteData = null;
+        if (cloudDbUrl) {
+          const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
+          const res = await fetch(endpoint);
+          if (res.ok) {
+            const d = await res.json();
+            if (d && typeof d === 'object') remoteData = d;
+          }
+        }
+        const kvData = await readPublicKv(`students/${classKey}/${studentKey}`);
+        if (kvData && typeof kvData === 'object') {
+          remoteData = mergeStudentRecords(remoteData, kvData);
+        }
         setCloudStatusUI('online', '☁️ Хмара активна');
-        return remoteData && typeof remoteData === 'object' ? remoteData : null;
+        return remoteData;
       } catch (e) {
         setCloudStatusUI('error', '☁️ Помилка мережі');
         return null;
@@ -2641,44 +2737,58 @@
     }
 
     async function syncClassCodesToCloud() {
-      if (!cloudDbUrl) return;
       try {
-        await fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(classCodesList)
-        });
+        if (cloudDbUrl) {
+          await fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(classCodesList)
+          });
+        }
+        await writePublicKv("classCodes", classCodesList);
       } catch (e) {}
     }
 
     async function pullAllStudentsFromCloud(silent = false) {
-      if (!cloudDbUrl) {
-        setCloudStatusUI('', '☁️ Локально');
-        return;
-      }
       try {
         if (!silent) setCloudStatusUI('syncing', '☁️ Оновлення класу...');
-        const [codesRes, studentsRes] = await Promise.all([
-          fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`),
-          fetch(`${cloudDbUrl}/winterAnimalsAdvent/students.json`)
-        ]);
 
-        if (codesRes.ok) {
-          const remoteCodes = await codesRes.json();
-          if (Array.isArray(remoteCodes) && remoteCodes.length > 0) {
-            const normalizedCodes = remoteCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean);
-            classCodesList = Array.from(new Set([...classCodesList, ...normalizedCodes]));
-            localStorage.setItem(STORAGE_CLASS_CODES_LIST_KEY, JSON.stringify(classCodesList));
-            updateClassCodeLabels();
+        let remoteCodes = null;
+        let allClassesObj = null;
+
+        if (cloudDbUrl) {
+          const [codesRes, studentsRes] = await Promise.all([
+            fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`).catch(() => null),
+            fetch(`${cloudDbUrl}/winterAnimalsAdvent/students.json`).catch(() => null)
+          ]);
+          if (codesRes && codesRes.ok) {
+            remoteCodes = await codesRes.json();
+          }
+          if (studentsRes && studentsRes.ok) {
+            allClassesObj = await studentsRes.json();
           }
         }
 
-        if (!studentsRes.ok) throw new Error('HTTP ' + studentsRes.status);
-        const allClassesObj = await studentsRes.json();
+        if (!Array.isArray(remoteCodes) || remoteCodes.length === 0) {
+          const kvCodes = await readPublicKv("classCodes");
+          if (Array.isArray(kvCodes) && kvCodes.length > 0) {
+            remoteCodes = kvCodes;
+          }
+        }
+
+        if (Array.isArray(remoteCodes) && remoteCodes.length > 0) {
+          const normalizedCodes = remoteCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean);
+          classCodesList = Array.from(new Set([...classCodesList, ...normalizedCodes]));
+          localStorage.setItem(STORAGE_CLASS_CODES_LIST_KEY, JSON.stringify(classCodesList));
+          updateClassCodeLabels();
+        }
+
+        const kvStudentsTree = await readPublicKv("students");
         let hasChanges = false;
 
-        if (allClassesObj && typeof allClassesObj === 'object') {
-          Object.values(allClassesObj).forEach(classBucket => {
+        const ingestClassesTree = (treeObj) => {
+          if (!treeObj || typeof treeObj !== 'object') return;
+          Object.values(treeObj).forEach(classBucket => {
             if (!classBucket || typeof classBucket !== 'object') return;
             Object.values(classBucket).forEach(remoteRec => {
               if (!remoteRec || !remoteRec.name || remoteRec.name === "Гість") return;
@@ -2688,7 +2798,10 @@
               hasChanges = true;
             });
           });
-        }
+        };
+
+        ingestClassesTree(allClassesObj);
+        ingestClassesTree(kvStudentsTree);
 
         if (hasChanges) {
           localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
@@ -4330,12 +4443,11 @@
     updateStars();
     renderSecretBonuses();
     renderCalendar();
-    if (cloudDbUrl) {
-      setCloudStatusUI('syncing', '☁️ Підключення...');
+    setCloudStatusUI('syncing', '☁️ Підключення...');
+    pullAllStudentsFromCloud(true);
+    setInterval(() => {
       pullAllStudentsFromCloud(true);
-    } else {
-      setCloudStatusUI('', '☁️ Локально');
-    }
+    }, 15000);
     openStudentAuthModal();
     if (isSoundEnabled) {
       startAmbientNewYearMusic();
