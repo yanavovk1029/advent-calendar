@@ -425,6 +425,84 @@
       transform: translateY(-1px);
     }
 
+    .cloud-sync-btn {
+      display: none;
+      background-color: #0d9488;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .cloud-sync-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      animation: fadeInBtn 0.22s ease;
+    }
+
+    .cloud-sync-btn:hover {
+      background-color: #0f766e;
+      transform: translateY(-1px);
+    }
+
+    .cloud-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #d8f3ff;
+    }
+
+    .cloud-status-pill.online {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(134, 239, 172, 0.55);
+      color: #dcfce7;
+    }
+
+    .cloud-status-pill.syncing {
+      background: rgba(250, 204, 21, 0.24);
+      border-color: rgba(253, 224, 71, 0.6);
+      color: #fef9c3;
+    }
+
+    .cloud-status-pill.error {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(252, 165, 165, 0.6);
+      color: #fee2e2;
+    }
+
+    .cloud-help-box {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.84rem;
+      color: #1e3a5f;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .cloud-help-box ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .cloud-help-box li {
+      margin-bottom: 4px;
+    }
+
     .auth-fields-stack {
       display: flex;
       flex-direction: column;
@@ -1838,6 +1916,8 @@
         <div class="bonus-counter" title="Додатковий рахунок за 5 таємничих елементів на фоні">❄️ Бонуси: <span id="bonusStars">0</span> / 5</div>
         <button class="sound-btn" id="soundToggleBtn" type="button" title="Увімкнути або вимкнути звукові сигнали">🔊 Звук</button>
         <button class="teacher-mode-btn" id="teacherModeBtn" type="button">Режим учителя</button>
+        <span class="cloud-status-pill" id="cloudStatusPill" title="Стан хмарної синхронізації між пристроями та мережами">☁️ Локально</span>
+        <button class="cloud-sync-btn" id="cloudSyncBtn" type="button" title="Налаштувати хмарну базу для синхронізації між пристроями та мережами">☁️ Хмара</button>
         <button class="class-code-btn" id="classCodeBtn" type="button" title="Керування класами та кодами доступу для учнів">🔑 Класи (<span id="headerClassCodeLabel">1</span>)</button>
         <button class="stats-btn" id="statsBtn" type="button" title="Переглянути статистику проходження учнів">📊 Статистика</button>
         <button class="reset-btn" id="resetBtn" type="button" title="Скинути прогрес поточного учня">🔄 Скинути</button>
@@ -1946,6 +2026,37 @@
     </div>
   </div>
 
+  <!-- Модальне вікно налаштування хмарної синхронізації (для вчителя) -->
+  <div class="modal" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudSyncModalTitle">
+    <div class="modal-content password-modal-content" style="max-width: 500px;">
+      <button class="close-btn" id="closeCloudSyncModal" type="button" aria-label="Закрити">&times;</button>
+      <div class="gift-wrapper">
+        <div class="gift-box" aria-hidden="true">☁️</div>
+      </div>
+      <h2 id="cloudSyncModalTitle">Хмарна синхронізація класу</h2>
+      <p>Щоб прогрес учнів зберігався <strong>незалежно від пристрою, Wi-Fi чи IP-адреси</strong>, а вчитель бачив увесь клас, підключіть безкоштовну базу <strong>Firebase Realtime Database</strong>:</p>
+      <div class="cloud-help-box">
+        <strong>Швидке підключення (1 хвилина):</strong>
+        <ol>
+          <li>Відкрийте <strong>console.firebase.google.com</strong> → створіть проєкт → <strong>Realtime Database</strong> → <em>Create Database</em> (у режимі <em>Test mode</em>).</li>
+          <li>Скопіюйте посилання бази (вигляду <code>https://ваш-проєкт-default-rtdb.firebaseio.com</code>) і вставте нижче.</li>
+          <li>Натисніть <strong>«Скопіювати посилання для учнів»</strong> — у ньому вже буде вшито адресу хмари!</li>
+        </ol>
+      </div>
+      <div class="auth-fields-stack">
+        <div class="auth-field-group">
+          <label for="cloudDbUrlInput">Адреса Firebase Realtime Database (URL):</label>
+          <input type="url" id="cloudDbUrlInput" class="text-input" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off">
+        </div>
+      </div>
+      <div class="feedback-msg" id="cloudSyncFeedback"></div>
+      <div class="password-actions">
+        <button type="button" class="option-btn btn-secondary-outline" id="copyStudentShareLinkBtn">🔗 Посилання для учнів</button>
+        <button type="button" class="option-btn btn-primary-solid" id="saveCloudDbBtn">💾 Зберегти та синхронізувати</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальне вікно керування класами та їх кодами (для вчителя) -->
   <div class="modal" id="classCodeModal" role="dialog" aria-modal="true" aria-labelledby="classCodeModalTitle">
     <div class="modal-content password-modal-content">
@@ -2015,6 +2126,7 @@
       </div>
 
       <div class="editor-actions" style="margin-top: 14px;">
+        <button type="button" class="option-btn btn-secondary-outline" id="refreshStatsCloudBtn">🔄 Оновити з хмари</button>
         <button type="button" class="option-btn btn-secondary-outline" id="exportStatsCsvBtn">📥 Скачати таблицю (CSV)</button>
         <button type="button" class="option-btn btn-primary-solid" id="closeStatsDoneBtn">Закрити</button>
       </div>
@@ -2060,6 +2172,9 @@
 
   <script>
     const TEACHER_PASSWORD = "2026";
+    // За бажанням учитель може вписати свою Firebase Realtime Database URL прямо сюди:
+    const DEFAULT_CLOUD_DB_URL = "";
+    const STORAGE_CLOUD_DB_URL_KEY = "winterAnimalsCloudDbUrl_v1";
     const STORAGE_STUDENTS_DB_KEY = "winterAnimalsStudentsDB_v1";
     const STORAGE_ACTIVE_STUDENT_KEY = "winterAnimalsActiveStudent_v1";
     const STORAGE_CLASS_CODE_KEY = "winterAnimalsClassCode_v1";
@@ -2391,6 +2506,36 @@
       return Array.from(new Set(list));
     }
 
+    function normalizeCloudDbUrl(rawUrl) {
+      let clean = String(rawUrl || "").trim();
+      if (!clean) return "";
+      clean = clean.replace(/\.json(\?.*)?$/i, "").replace(/\/+$/, "");
+      if (!/^https?:\/\//i.test(clean)) {
+        clean = "https://" + clean;
+      }
+      return clean;
+    }
+
+    function loadCloudDbUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlFromQuery = normalizeCloudDbUrl(params.get("db") || "");
+        if (urlFromQuery) {
+          localStorage.setItem(STORAGE_CLOUD_DB_URL_KEY, urlFromQuery);
+          return urlFromQuery;
+        }
+      } catch (e) {}
+      const saved = normalizeCloudDbUrl(localStorage.getItem(STORAGE_CLOUD_DB_URL_KEY) || "");
+      return saved || normalizeCloudDbUrl(DEFAULT_CLOUD_DB_URL);
+    }
+
+    function encodeCloudKey(str) {
+      return encodeURIComponent(String(str || "").trim().toLowerCase()).replace(/\./g, "%2E");
+    }
+
+    let cloudDbUrl = loadCloudDbUrl();
+    let cloudPollTimer = null;
+
     let tasks = loadTasks();
     let studentsDB = loadStudentsDB();
     let classCodesList = loadClassCodesList();
@@ -2411,8 +2556,165 @@
     let ambientStepIndex = 0;
     let ambientLoopCount = 0;
 
-    function saveStudentsDB() {
+    function setCloudStatusUI(state, text) {
+      const pill = document.getElementById('cloudStatusPill');
+      if (!pill) return;
+      pill.classList.remove('online', 'syncing', 'error');
+      if (state) pill.classList.add(state);
+      pill.textContent = text;
+    }
+
+    function mergeStudentRecords(localRec, remoteRec) {
+      if (!remoteRec) return localRec;
+      if (!localRec) return remoteRec;
+      const mergedDays = Array.from(new Set([
+        ...(Array.isArray(localRec.completedDays) ? localRec.completedDays : []),
+        ...(Array.isArray(remoteRec.completedDays) ? remoteRec.completedDays : [])
+      ])).sort((a, b) => a - b);
+
+      const mergedBonuses = Array.from(new Set([
+        ...(Array.isArray(localRec.completedBonuses) ? localRec.completedBonuses : []),
+        ...(Array.isArray(remoteRec.completedBonuses) ? remoteRec.completedBonuses : [])
+      ]));
+
+      const localTs = Number(localRec.updatedTs || 0);
+      const remoteTs = Number(remoteRec.updatedTs || 0);
+      const newest = remoteTs >= localTs ? remoteRec : localRec;
+
+      return {
+        name: localRec.name || remoteRec.name,
+        classCode: (newest.classCode || localRec.classCode || remoteRec.classCode || activeClassCode).toUpperCase(),
+        completedDays: mergedDays,
+        completedBonuses: mergedBonuses,
+        lastStage: mergedDays.length >= 24
+          ? "Фінал пройдено (24/24)"
+          : (newest.lastStage || localRec.lastStage || remoteRec.lastStage || "У процесі"),
+        updatedAt: newest.updatedAt || localRec.updatedAt || remoteRec.updatedAt || "",
+        updatedTs: Math.max(localTs, remoteTs, Date.now())
+      };
+    }
+
+    async function pushStudentRecordToCloud(record) {
+      if (!cloudDbUrl || !record || !record.name || record.name === "Гість") return;
+      const cCode = (record.classCode || activeClassCode || "2-А").trim().toUpperCase();
+      const studentKey = encodeCloudKey(record.name);
+      const classKey = encodeCloudKey(cCode);
+      const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
+
+      try {
+        setCloudStatusUI('syncing', '☁️ Збереження...');
+        const payload = {
+          ...record,
+          classCode: cCode,
+          updatedTs: record.updatedTs || Date.now()
+        };
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setCloudStatusUI('online', '☁️ Хмара активна');
+      } catch (e) {
+        setCloudStatusUI('error', '☁️ Офлайн-режим');
+      }
+    }
+
+    async function pullStudentRecordFromCloud(name, classCode) {
+      if (!cloudDbUrl || !name || name === "Гість") return null;
+      const cCode = (classCode || activeClassCode || "2-А").trim().toUpperCase();
+      const studentKey = encodeCloudKey(name);
+      const classKey = encodeCloudKey(cCode);
+      const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${classKey}/${studentKey}.json`;
+
+      try {
+        setCloudStatusUI('syncing', '☁️ Завантаження...');
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remoteData = await res.json();
+        setCloudStatusUI('online', '☁️ Хмара активна');
+        return remoteData && typeof remoteData === 'object' ? remoteData : null;
+      } catch (e) {
+        setCloudStatusUI('error', '☁️ Помилка мережі');
+        return null;
+      }
+    }
+
+    async function syncClassCodesToCloud() {
+      if (!cloudDbUrl) return;
+      try {
+        await fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(classCodesList)
+        });
+      } catch (e) {}
+    }
+
+    async function pullAllStudentsFromCloud(silent = false) {
+      if (!cloudDbUrl) {
+        setCloudStatusUI('', '☁️ Локально');
+        return;
+      }
+      try {
+        if (!silent) setCloudStatusUI('syncing', '☁️ Оновлення класу...');
+        const [codesRes, studentsRes] = await Promise.all([
+          fetch(`${cloudDbUrl}/winterAnimalsAdvent/classCodes.json`),
+          fetch(`${cloudDbUrl}/winterAnimalsAdvent/students.json`)
+        ]);
+
+        if (codesRes.ok) {
+          const remoteCodes = await codesRes.json();
+          if (Array.isArray(remoteCodes) && remoteCodes.length > 0) {
+            const normalizedCodes = remoteCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean);
+            classCodesList = Array.from(new Set([...classCodesList, ...normalizedCodes]));
+            localStorage.setItem(STORAGE_CLASS_CODES_LIST_KEY, JSON.stringify(classCodesList));
+            updateClassCodeLabels();
+          }
+        }
+
+        if (!studentsRes.ok) throw new Error('HTTP ' + studentsRes.status);
+        const allClassesObj = await studentsRes.json();
+        let hasChanges = false;
+
+        if (allClassesObj && typeof allClassesObj === 'object') {
+          Object.values(allClassesObj).forEach(classBucket => {
+            if (!classBucket || typeof classBucket !== 'object') return;
+            Object.values(classBucket).forEach(remoteRec => {
+              if (!remoteRec || !remoteRec.name || remoteRec.name === "Гість") return;
+              const sName = String(remoteRec.name).trim();
+              const merged = mergeStudentRecords(studentsDB[sName], remoteRec);
+              studentsDB[sName] = merged;
+              hasChanges = true;
+            });
+          });
+        }
+
+        if (hasChanges) {
+          localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
+          if (activeStudentName && studentsDB[activeStudentName]) {
+            updateStars();
+            renderSecretBonuses();
+            renderCalendar();
+          }
+          if (statsModal && statsModal.classList.contains('open')) {
+            populateStatsClassFilter();
+            renderTeacherStatsTable();
+          }
+        }
+        setCloudStatusUI('online', '☁️ Хмара активна');
+      } catch (e) {
+        if (!silent) setCloudStatusUI('error', '☁️ Немає зв\'язку');
+      }
+    }
+
+    function saveStudentsDB(syncRecord = null) {
       localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
+      if (syncRecord) {
+        pushStudentRecordToCloud(syncRecord);
+      } else if (activeStudentName && studentsDB[activeStudentName]) {
+        pushStudentRecordToCloud(studentsDB[activeStudentName]);
+      }
     }
 
     function saveClassCodesList() {
@@ -2421,6 +2723,7 @@
         activeClassCode = classCodesList[0];
         localStorage.setItem(STORAGE_CLASS_CODE_KEY, activeClassCode);
       }
+      syncClassCodesToCloud();
     }
 
     function updateClassCodeLabels() {
@@ -2439,28 +2742,42 @@
           completedDays: [],
           completedBonuses: [],
           lastStage: "Щойно розпочав(ла)",
-          updatedAt: new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+          updatedAt: new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+          updatedTs: Date.now()
         };
-        saveStudentsDB();
+        localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
       }
       return studentsDB[name];
     }
 
-    function setActiveStudent(name, enteredCode = null) {
+    async function setActiveStudent(name, enteredCode = null) {
       const cleanName = name.trim();
       if (!cleanName) return;
       activeStudentName = cleanName;
       localStorage.setItem(STORAGE_ACTIVE_STUDENT_KEY, activeStudentName);
-      const record = getActiveStudentRecord();
+      let record = getActiveStudentRecord();
       if (enteredCode) {
         record.classCode = enteredCode.trim().toUpperCase();
-        saveStudentsDB();
       }
       document.getElementById('currentStudentNameLabel').textContent = activeStudentName;
       document.getElementById('diplomaRecipientInput').value = activeStudentName;
       updateStars();
       renderSecretBonuses();
       renderCalendar();
+
+      // Підтягуємо збережений прогрес цього казкового псевдоніма з хмари (якщо учень заходив з іншого телефону/планшета/мережі)
+      const remoteRec = await pullStudentRecordFromCloud(cleanName, record.classCode);
+      if (remoteRec) {
+        record = mergeStudentRecords(record, remoteRec);
+        studentsDB[cleanName] = record;
+        localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
+        updateStars();
+        renderSecretBonuses();
+        renderCalendar();
+      }
+      // Фіксуємо запис учня у хмарі, щоб учитель одразу бачив його в списку класу
+      record.updatedTs = Date.now();
+      saveStudentsDB(record);
       return record;
     }
 
@@ -2851,7 +3168,7 @@
       setTimeout(() => studentNameInput.focus(), 60);
     }
 
-    function submitStudentAuth() {
+    async function submitStudentAuth() {
       const nameVal = studentNameInput.value.trim();
       const codeVal = studentClassCodeInput.value.trim().toUpperCase();
 
@@ -2869,7 +3186,13 @@
         return;
       }
 
-      const isValidClassCode = classCodesList.some(c => c.trim().toUpperCase() === codeVal);
+      let isValidClassCode = classCodesList.some(c => c.trim().toUpperCase() === codeVal);
+      if (!isValidClassCode && cloudDbUrl) {
+        authFeedback.textContent = "Перевіряємо код класу в хмарі...";
+        await pullAllStudentsFromCloud(true);
+        isValidClassCode = classCodesList.some(c => c.trim().toUpperCase() === codeVal);
+      }
+
       if (!isValidClassCode) {
         playGentleErrorSound();
         authFeedback.textContent = "Невірний код класу! Перевір літери й цифри та спробуй ще раз.";
@@ -2877,7 +3200,11 @@
         return;
       }
 
-      setActiveStudent(nameVal, codeVal);
+      authFeedback.textContent = cloudDbUrl ? "Завантажуємо твій прогрес..." : "";
+      startStudentBtn.disabled = true;
+      await setActiveStudent(nameVal, codeVal);
+      startStudentBtn.disabled = false;
+      authFeedback.textContent = "";
       studentAuthModal.classList.remove('open');
       playStarSound(false);
     }
@@ -2996,7 +3323,8 @@
             if (!rec.completedBonuses.includes(bonus.id)) {
               rec.completedBonuses.push(bonus.id);
               rec.updatedAt = new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-              saveStudentsDB();
+              rec.updatedTs = Date.now();
+              saveStudentsDB(rec);
               updateStars();
               renderSecretBonuses();
             }
@@ -3196,7 +3524,8 @@
           ? "Фінал пройдено (24/24)"
           : `День ${task.day} (${task.type})`;
         rec.updatedAt = new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-        saveStudentsDB();
+        rec.updatedTs = Date.now();
+        saveStudentsDB(rec);
         updateStars();
         newlyCompletedDay = task.day;
         renderCalendar(task.day);
@@ -3392,13 +3721,20 @@
     });
 
     // Видалення окремого учасника в режимі вчителя
-    function deleteStudentParticipant(studentName) {
+    async function deleteStudentParticipant(studentName) {
       if (!studentsDB[studentName]) return;
       if (!confirm(`Видалити учасника «${studentName}» та весь його прогрес зі статистики?`)) {
         return;
       }
+      const deletedRec = studentsDB[studentName];
       delete studentsDB[studentName];
-      saveStudentsDB();
+      localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
+
+      if (cloudDbUrl && deletedRec) {
+        const cCode = (deletedRec.classCode || activeClassCode || "2-А").trim().toUpperCase();
+        const endpoint = `${cloudDbUrl}/winterAnimalsAdvent/students/${encodeCloudKey(cCode)}/${encodeCloudKey(studentName)}.json`;
+        fetch(endpoint, { method: 'DELETE' }).catch(() => {});
+      }
 
       if (activeStudentName === studentName) {
         activeStudentName = "";
@@ -3496,11 +3832,26 @@
     }
 
     // Статистика вчителя
-    function openTeacherStatsModal() {
+    async function openTeacherStatsModal() {
       populateStatsClassFilter();
       renderTeacherStatsTable();
       statsModal.classList.add('open');
+      if (cloudDbUrl) {
+        await pullAllStudentsFromCloud(false);
+        populateStatsClassFilter();
+        renderTeacherStatsTable();
+      }
     }
+
+    document.getElementById('refreshStatsCloudBtn').addEventListener('click', async () => {
+      if (!cloudDbUrl) {
+        openCloudSyncModal();
+        return;
+      }
+      await pullAllStudentsFromCloud(false);
+      populateStatsClassFilter();
+      renderTeacherStatsTable();
+    });
 
     statsClassFilterSelect.addEventListener('change', renderTeacherStatsTable);
 
@@ -3710,17 +4061,95 @@
       if (e.target === editorModal) closeTaskEditor();
     });
 
+    // Керування хмарною синхронізацією вчителя
+    const cloudSyncBtn = document.getElementById('cloudSyncBtn');
+    const cloudSyncModal = document.getElementById('cloudSyncModal');
+    const closeCloudSyncModal = document.getElementById('closeCloudSyncModal');
+    const cloudDbUrlInput = document.getElementById('cloudDbUrlInput');
+    const cloudSyncFeedback = document.getElementById('cloudSyncFeedback');
+    const copyStudentShareLinkBtn = document.getElementById('copyStudentShareLinkBtn');
+    const saveCloudDbBtn = document.getElementById('saveCloudDbBtn');
+
+    function openCloudSyncModal() {
+      cloudDbUrlInput.value = cloudDbUrl || "";
+      cloudSyncFeedback.textContent = cloudDbUrl
+        ? "Хмарна база підключена. Усі пристрої класу синхронізуються автоматично."
+        : "Вставте URL бази Firebase Realtime Database, щоб об'єднати всі пристрої класу.";
+      cloudSyncModal.classList.add('open');
+      setTimeout(() => cloudDbUrlInput.focus(), 50);
+    }
+
+    function closeCloudSyncDialog() {
+      cloudSyncModal.classList.remove('open');
+    }
+
+    saveCloudDbBtn.addEventListener('click', async () => {
+      const normalized = normalizeCloudDbUrl(cloudDbUrlInput.value);
+      cloudDbUrl = normalized;
+      if (cloudDbUrl) {
+        localStorage.setItem(STORAGE_CLOUD_DB_URL_KEY, cloudDbUrl);
+        cloudSyncFeedback.textContent = "Перевіряємо з'єднання та синхронізуємо клас...";
+        await syncClassCodesToCloud();
+        // Вивантажуємо локальних учнів у хмару та підтягуємо решту учнів з інших пристроїв
+        for (const rec of Object.values(studentsDB)) {
+          if (rec && rec.name && rec.name !== "Гість") {
+            await pushStudentRecordToCloud(rec);
+          }
+        }
+        await pullAllStudentsFromCloud(false);
+        cloudSyncFeedback.textContent = "✅ Хмару підключено! Тепер натисніть «Посилання для учнів», щоб поділитися ним із класом.";
+        playStarSound(false);
+      } else {
+        localStorage.removeItem(STORAGE_CLOUD_DB_URL_KEY);
+        setCloudStatusUI('', '☁️ Локально');
+        cloudSyncFeedback.textContent = "Хмарну адресу очищено. Увімкнено локальний режим.";
+      }
+    });
+
+    copyStudentShareLinkBtn.addEventListener('click', async () => {
+      const currentInputUrl = normalizeCloudDbUrl(cloudDbUrlInput.value) || cloudDbUrl;
+      const baseUrl = window.location.href.split('?')[0];
+      const shareUrl = currentInputUrl ? `${baseUrl}?db=${encodeURIComponent(currentInputUrl)}` : baseUrl;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        cloudSyncFeedback.textContent = "📋 Посилання для учнів скопійовано! Надішліть його у чат класу.";
+      } catch (e) {
+        prompt("Скопіюйте це посилання для учнів:", shareUrl);
+      }
+    });
+
+    cloudSyncBtn.addEventListener('click', openCloudSyncModal);
+    closeCloudSyncModal.addEventListener('click', closeCloudSyncDialog);
+    cloudSyncModal.addEventListener('click', (e) => {
+      if (e.target === cloudSyncModal) closeCloudSyncDialog();
+    });
+
     // Режим учителя та пароль
     function setTeacherMode(enabled) {
       isTeacherMode = enabled;
       teacherModeBtn.classList.toggle('active', isTeacherMode);
       teacherModeBtn.textContent = isTeacherMode ? 'Режим учителя: УВІМК.' : 'Режим учителя';
+      cloudSyncBtn.classList.toggle('visible', isTeacherMode);
       classCodeBtn.classList.toggle('visible', isTeacherMode);
       statsBtn.classList.toggle('visible', isTeacherMode);
       resetBtn.classList.toggle('visible', isTeacherMode);
       modalEditTaskBtn.classList.toggle('visible', isTeacherMode && modal.classList.contains('open') && currentOpenedDay !== null);
       updateClassCodeLabels();
       renderCalendar();
+
+      if (isTeacherMode && cloudDbUrl) {
+        pullAllStudentsFromCloud(false);
+        if (!cloudPollTimer) {
+          cloudPollTimer = setInterval(() => {
+            if (isTeacherMode && cloudDbUrl) {
+              pullAllStudentsFromCloud(true);
+            }
+          }, 12000);
+        }
+      } else if (!isTeacherMode && cloudPollTimer) {
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = null;
+      }
     }
 
     function openPasswordModal() {
@@ -3781,7 +4210,8 @@
         rec.completedBonuses = [];
         rec.lastStage = "Скинуто вчителем";
         newlyCompletedDay = null;
-        saveStudentsDB();
+        rec.updatedTs = Date.now();
+        saveStudentsDB(rec);
         updateStars();
         modal.classList.remove('open');
         renderSecretBonuses();
@@ -3900,6 +4330,12 @@
     updateStars();
     renderSecretBonuses();
     renderCalendar();
+    if (cloudDbUrl) {
+      setCloudStatusUI('syncing', '☁️ Підключення...');
+      pullAllStudentsFromCloud(true);
+    } else {
+      setCloudStatusUI('', '☁️ Локально');
+    }
     openStudentAuthModal();
     if (isSoundEnabled) {
       startAmbientNewYearMusic();
