@@ -1831,7 +1831,7 @@
         <p>Зимовий адвент-календар для 2 класу • Знайди також 5 таємничих сніжинок і слідів!</p>
       </div>
       <div class="header-controls">
-        <button class="student-badge-btn" id="studentProfileBtn" type="button" title="Змінити ім'я учня">
+        <button class="student-badge-btn" id="studentProfileBtn" type="button" title="Змінити казковий псевдонім">
           🧒 <span id="currentStudentNameLabel">Гість</span>
         </button>
         <div class="stars-counter" title="Основний рахунок за 24 дні">⭐ Зірочки: <span id="stars">0</span> / 24</div>
@@ -1854,11 +1854,11 @@
         <div class="gift-box" aria-hidden="true">⛄</div>
       </div>
       <h2 id="authModalTitle">Вітаємо у зимовому лісі!</h2>
-      <p>Впиши своє ім'я (та прізвище) і <strong>код класу</strong>, який повідомив учитель, щоб зберігати зірочки та отримати новорічний диплом.</p>
+      <p>Придумай і впиши свій <strong>казковий псевдонім</strong> та <strong>код класу</strong>, який повідомив учитель, щоб зберігати зірочки й отримати новорічний диплом.</p>
       <div class="auth-fields-stack">
         <div class="auth-field-group">
-          <label for="studentNameInput">Ім'я та прізвище учня:</label>
-          <input type="text" id="studentNameInput" class="text-input" placeholder="Наприклад: Софійка Коваленко" maxlength="50" autocomplete="off">
+          <label for="studentNameInput">Казковий псевдонім:</label>
+          <input type="text" id="studentNameInput" class="text-input" placeholder="Наприклад: Сніжний Лисик або Лісова Зірочка" maxlength="50" autocomplete="off">
         </div>
         <div class="auth-field-group">
           <label for="studentClassCodeInput">Код класу:</label>
@@ -1912,7 +1912,7 @@
         <div class="diploma-badge">🏆🎄🌟</div>
         <h3>Почесний диплом: «Друг зимової природи»</h3>
         <div class="diploma-recipient-box">
-          <input type="text" id="diplomaRecipientInput" class="diploma-recipient-input" placeholder="Впишіть ім'я та прізвище учня..." maxlength="60">
+          <input type="text" id="diplomaRecipientInput" class="diploma-recipient-input" placeholder="Впишіть казковий псевдонім..." maxlength="60">
         </div>
         <p>Нагороджується за допитливість, доброту, новорічні дива та щиру турботу про лісових звірят і пташок узимку!</p>
         <div class="diploma-seal-row">
@@ -2002,7 +2002,7 @@
         <table class="stats-table">
           <thead>
             <tr>
-              <th>Учень / Учениця</th>
+              <th>Казковий псевдонім</th>
               <th>Клас</th>
               <th>Зірочки</th>
               <th>Бонуси</th>
@@ -2394,7 +2394,9 @@
     let tasks = loadTasks();
     let studentsDB = loadStudentsDB();
     let classCodesList = loadClassCodesList();
-    let activeStudentName = localStorage.getItem(STORAGE_ACTIVE_STUDENT_KEY) || "";
+    // При кожному вході або оновленні сторінки сесія починається як «Гість», щоб не потрапити на чужу сторінку
+    localStorage.removeItem(STORAGE_ACTIVE_STUDENT_KEY);
+    let activeStudentName = "";
     let activeClassCode = classCodesList[0] || "2-А";
     let isTeacherMode = false;
     let isSoundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
@@ -2840,28 +2842,11 @@
 
     function openStudentAuthModal() {
       authFeedback.textContent = '';
-      studentNameInput.value = activeStudentName || '';
+      studentNameInput.value = '';
       studentClassCodeInput.value = '';
-      const existingNames = Object.keys(studentsDB);
-      if (existingNames.length > 0) {
-        recentStudentsBox.style.display = 'block';
-        recentStudentsList.innerHTML = '';
-        existingNames.forEach(name => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'recent-student-chip';
-          const rec = studentsDB[name];
-          chip.textContent = `${name} (${rec.completedDays.length}/24 ⭐)`;
-          chip.addEventListener('click', () => {
-            studentNameInput.value = name;
-            authFeedback.textContent = "Тепер введи код класу та натисни «Почати подорож»!";
-            studentClassCodeInput.focus();
-          });
-          recentStudentsList.appendChild(chip);
-        });
-      } else {
-        recentStudentsBox.style.display = 'none';
-      }
+      recentStudentsBox.style.display = 'none';
+      recentStudentsList.innerHTML = '';
+      document.getElementById('currentStudentNameLabel').textContent = 'Гість';
       studentAuthModal.classList.add('open');
       setTimeout(() => studentNameInput.focus(), 60);
     }
@@ -2872,7 +2857,7 @@
 
       if (!nameVal) {
         playGentleErrorSound();
-        authFeedback.textContent = "Будь ласка, впиши своє ім'я!";
+        authFeedback.textContent = "Будь ласка, впиши свій казковий псевдонім!";
         studentNameInput.focus();
         return;
       }
@@ -2904,7 +2889,14 @@
     studentClassCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submitStudentAuth();
     });
-    studentProfileBtn.addEventListener('click', openStudentAuthModal);
+    studentProfileBtn.addEventListener('click', () => {
+      activeStudentName = "";
+      localStorage.removeItem(STORAGE_ACTIVE_STUDENT_KEY);
+      updateStars();
+      renderSecretBonuses();
+      renderCalendar();
+      openStudentAuthModal();
+    });
 
     function updateSoundButtonUI() {
       soundToggleBtn.classList.toggle('muted', !isSoundEnabled);
@@ -3550,7 +3542,7 @@
 
       const rows = [
         [
-          "Учень / Учениця",
+          "Казковий псевдонім",
           "Код класу",
           "Виконані основні завдання",
           "Виконані бонусні завдання",
@@ -3905,14 +3897,10 @@
     // Ініціалізація при старті
     updateSoundButtonUI();
     updateClassCodeLabels();
-    if (activeStudentName) {
-      setActiveStudent(activeStudentName);
-    } else {
-      updateStars();
-      renderSecretBonuses();
-      renderCalendar();
-      openStudentAuthModal();
-    }
+    updateStars();
+    renderSecretBonuses();
+    renderCalendar();
+    openStudentAuthModal();
     if (isSoundEnabled) {
       startAmbientNewYearMusic();
     }
