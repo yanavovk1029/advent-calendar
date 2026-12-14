@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Адвент-календар: Тварини взимку</title>
+  <style>
+    :root {
+      --night-top: #091829;
+      --night-mid: #13314d;
+      --night-low: #214e6e;
+      --snow-light: #f4fbff;
+      --snow-shadow: #cbe4f5;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --primary: #1b6b77;
+      --primary-dark: #104952;
+      --secondary: #152530;
+      --accent: #e06d53;
+      --danger: #d94848;
+      --gold: #f6bd28;
+      --bonus-blue: #38bdf8;
+      --completed-bg: rgba(214, 245, 223, 0.96);
+      --locked-bg: rgba(219, 230, 238, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 42%, var(--night-low) 78%, #346b8c 100%);
+      color: var(--secondary);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Зимовий фон: зірки, місяць, снігопад, ялинки та звірята */
+    .winter-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stars-sky {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 14%, rgba(255,255,255,0.9) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 26% 8%, rgba(255,248,214,0.95) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 42% 18%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 58% 10%, rgba(255,255,255,0.9) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 74% 16%, rgba(255,248,214,0.9) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 88% 9%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 18% 28%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(2px 2px at 67% 25%, rgba(255,255,255,0.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 93% 24%, rgba(255,255,255,0.75) 50%, transparent 100%);
+      animation: twinkle 4.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    .moon {
+      position: absolute;
+      top: 76px;
+      right: 7%;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #fffef2 0%, #ffe999 65%, #f5cb5c 100%);
+      box-shadow: 0 0 36px rgba(255, 236, 153, 0.65), 0 0 80px rgba(255, 236, 153, 0.28);
+      animation: moonFloat 7s infinite ease-in-out;
+    }
+
+    @keyframes moonFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .aurora {
+      position: absolute;
+      top: 40px;
+      left: -10%;
+      width: 120%;
+      height: 240px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(92, 230, 198, 0.16) 0%, rgba(114, 189, 255, 0.08) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: auroraShift 12s infinite alternate ease-in-out;
+    }
+
+    @keyframes auroraShift {
+      0% { transform: translateX(-3%) scaleY(0.95); }
+      100% { transform: translateX(3%) scaleY(1.08); }
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Лісова сцена внизу екрана */
+    .forest-scene {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 235px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .forest-scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tree-garland circle {
+      animation: garlandBlink 2.2s infinite alternate;
+    }
+    .tree-garland circle:nth-child(2n) {
+      animation-delay: 0.7s;
+    }
+    .tree-garland circle:nth-child(3n) {
+      animation-delay: 1.4s;
+    }
+
+    @keyframes garlandBlink {
+      0% { opacity: 0.45; r: 3.2; }
+      100% { opacity: 1; r: 4.6; }
+    }
+
+    .fox-tail {
+      transform-origin: 215px 186px;
+      animation: tailWag 3.4s infinite ease-in-out;
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .bunny-ears {
+      transform-origin: 1185px 175px;
+      animation: earTwitch 4s infinite ease-in-out;
+    }
+
+    @keyframes earTwitch {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      90% { transform: rotate(-6deg); }
+      95% { transform: rotate(4deg); }
+    }
+
+    .owl-eyes {
+      animation: owlBlink 5s infinite;
+    }
+
+    @keyframes owlBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* 5 таємничих бонусних елементів на фоні (сніжинки та сліди звірят) */
+    .secret-bonus-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .secret-bonus-item {
+      position: fixed;
+      pointer-events: auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(186, 230, 253, 0.78);
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.92) 0%, rgba(56, 189, 248, 0.38) 70%, rgba(14, 116, 144, 0.25) 100%);
+      box-shadow: 0 0 16px rgba(125, 211, 252, 0.8), 0 0 30px rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.32rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      animation: secretFloat 3.4s infinite ease-in-out;
+    }
+
+    .secret-bonus-item:hover {
+      transform: scale(1.22) rotate(8deg);
+      box-shadow: 0 0 24px rgba(255, 243, 176, 0.95), 0 0 40px rgba(56, 189, 248, 0.8);
+    }
+
+    .secret-bonus-item.solved {
+      background: radial-gradient(circle at 35% 35%, #fffbeb 0%, #fde047 65%, #eab308 100%);
+      border-color: #fef08a;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+      animation: none;
+    }
+
+    .secret-bonus-item .bonus-check {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+    }
+
+    @keyframes secretFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.07); }
+    }
+
+    /* Позиції 5 таємничих елементів на фоні */
+    .secret-pos-1 { top: 102px; left: 3.2%; animation-delay: 0s; }      /* Таємнича сніжинка 1 */
+    .secret-pos-2 { top: 166px; right: 3.4%; animation-delay: 0.8s; }    /* Таємнича сніжинка 2 */
+    .secret-pos-3 { bottom: 26px; left: 16%; animation-delay: 1.4s; }    /* Слід лисички */
+    .secret-pos-4 { bottom: 24px; left: 49%; animation-delay: 0.5s; }    /* Слід снігура / пташки */
+    .secret-pos-5 { bottom: 26px; right: 16%; animation-delay: 1.9s; }   /* Слід зайчика */
+
+    /* Шапка */
+    header {
+      width: 100%;
+      background: rgba(13, 47, 68, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      padding: 12px 18px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #cde7f7;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .student-badge-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff9db;
+      border: 1.5px solid rgba(255, 224, 102, 0.55);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .student-badge-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .stars-counter {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bonus-counter {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .sound-btn.muted {
+      background: rgba(15, 28, 40, 0.65);
+      color: #a9c4d6;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .teacher-mode-btn {
+      background-color: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid transparent;
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .teacher-mode-btn:hover {
+      background-color: #e6f6fa;
+      transform: translateY(-1px);
+    }
+
+    .teacher-mode-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .stats-btn {
+      display: none;
+      background-color: #2b8a3e;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .stats-btn.visible,
+    .class-code-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      animation: fadeInBtn 0.22s ease;
+    }
+
+    .class-code-btn {
+      display: none;
+      background-color: #2b6cb0;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .class-code-btn:hover {
+      background-color: #2c5282;
+      transform: translateY(-1px);
+    }
+
+    .auth-fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 4px;
+    }
+
+    .auth-field-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .class-code-banner {
+      background: #e6f4fa;
+      border: 1.5px solid #96c7dc;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .class-code-banner strong {
+      color: var(--primary-dark);
+      font-size: 1.02rem;
+    }
+
+    .stats-btn:hover {
+      background-color: #237032;
+      transform: translateY(-1px);
+    }
+
+    .reset-btn {
+      display: none;
+      background-color: var(--danger);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .reset-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      animation: fadeInBtn 0.22s ease;
+    }
+
+    .reset-btn:hover {
+      background-color: #b83232;
+      transform: translateY(-1px);
+    }
+
+    @keyframes fadeInBtn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Сітка подарунків */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 28px 18px;
+      padding: 36px 26px 210px;
+      width: 100%;
+      max-width: 1080px;
+      flex: 1;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Подарункова коробка для кожного дня */
+    .gift-day-card {
+      position: relative;
+      height: 146px;
+      margin-top: 14px;
+      cursor: pointer;
+      user-select: none;
+      animation: cardAppear 0.45s ease backwards;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      --box-grad: linear-gradient(155deg, #e05344 0%, #b83227 100%);
+      --box-dark: #7d1e17;
+      --lid-grad: linear-gradient(180deg, #ee6454 0%, #c93b2e 100%);
+      --ribbon-color: #ffd147;
+      --ribbon-shadow: #d99b08;
+    }
+
+    .gift-day-card.gift-theme-red {
+      --box-grad: linear-gradient(155deg, #df4c43 0%, #b52b24 100%);
+      --box-dark: #781914;
+      --lid-grad: linear-gradient(180deg, #ef5e54 0%, #c7342b 100%);
+      --ribbon-color: #ffd447;
+      --ribbon-shadow: #d69806;
+    }
+
+    .gift-day-card.gift-theme-teal {
+      --box-grad: linear-gradient(155deg, #1f8594 0%, #115863 100%);
+      --box-dark: #0a3840;
+      --lid-grad: linear-gradient(180deg, #2a9bab 0%, #176a77 100%);
+      --ribbon-color: #ffdf6b;
+      --ribbon-shadow: #d49b0a;
+    }
+
+    .gift-day-card.gift-theme-green {
+      --box-grad: linear-gradient(155deg, #2c8c5e 0%, #1a5e3e 100%);
+      --box-dark: #0f3b26;
+      --lid-grad: linear-gradient(180deg, #38a370 0%, #20704b 100%);
+      --ribbon-color: #ff6b6b;
+      --ribbon-shadow: #c93838;
+    }
+
+    .gift-day-card.gift-theme-blue {
+      --box-grad: linear-gradient(155deg, #326fb8 0%, #1d4980 100%);
+      --box-dark: #102c52;
+      --lid-grad: linear-gradient(180deg, #4183d1 0%, #245796 100%);
+      --ribbon-color: #ffffff;
+      --ribbon-shadow: #bdd8eb;
+    }
+
+    .gift-day-card.gift-theme-gold {
+      --box-grad: linear-gradient(155deg, #f5b922 0%, #c98606 100%);
+      --box-dark: #805300;
+      --lid-grad: linear-gradient(180deg, #ffca3a 0%, #db9609 100%);
+      --ribbon-color: #d93829;
+      --ribbon-shadow: #9e2115;
+    }
+
+    .gift-day-card.locked {
+      cursor: not-allowed;
+      filter: saturate(0.45) brightness(0.9);
+      opacity: 0.86;
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gift-day-card:hover:not(.locked):not(.opening) {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .gift-day-card:hover:not(.locked):not(.opening):not(.completed) .gift-lid-assembly {
+      transform: translateY(-5px) rotate(-2deg);
+    }
+
+    .gift-body {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 26px;
+      bottom: 0;
+      background: var(--box-grad);
+      border-radius: 6px 6px 16px 16px;
+      box-shadow: 0 12px 24px rgba(5, 18, 30, 0.38), inset 0 -6px 14px rgba(0, 0, 0, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px 8px;
+      z-index: 2;
+      transition: border-radius 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gift-box-rim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 11px;
+      background: linear-gradient(180deg, var(--box-dark) 0%, rgba(0, 0, 0, 0.35) 100%);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.32);
+      opacity: 0;
+      transform: scaleY(0.4);
+      transform-origin: top;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gift-day-card.completed .gift-box-rim,
+    .gift-day-card.lid-falling .gift-box-rim {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .gift-day-card.completed .gift-body {
+      border-top: 2px solid rgba(255, 248, 210, 0.72);
+      box-shadow: 0 12px 24px rgba(5, 18, 30, 0.34), inset 0 8px 14px rgba(255, 246, 195, 0.26), inset 0 -6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .gift-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      background: linear-gradient(90deg, var(--ribbon-shadow) 0%, var(--ribbon-color) 25%, var(--ribbon-color) 75%, var(--ribbon-shadow) 100%);
+      opacity: 0.92;
+      z-index: 1;
+    }
+
+    .gift-body::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      height: 16px;
+      background: linear-gradient(180deg, var(--ribbon-shadow) 0%, var(--ribbon-color) 30%, var(--ribbon-color) 70%, var(--ribbon-shadow) 100%);
+      opacity: 0.9;
+      z-index: 1;
+    }
+
+    .gift-inner-glow {
+      position: absolute;
+      top: 6px;
+      left: 12px;
+      right: 12px;
+      height: 44px;
+      background: radial-gradient(ellipse at center, #fffef0 0%, #ffd43b 48%, transparent 78%);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.35s ease, transform 0.45s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gift-day-card.lid-falling .gift-inner-glow {
+      opacity: 1;
+      transform: scale(1.3) translateY(-4px);
+    }
+
+    .gift-tag {
+      position: relative;
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 12px;
+      padding: 6px 10px 7px;
+      min-width: 106px;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(212, 165, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-day-card.completed .gift-tag {
+      background: #ebfbf0;
+      border-color: #38b86d;
+      transform: translateY(3px);
+    }
+
+    .card-animal {
+      font-size: 1.38rem;
+      line-height: 1.05;
+    }
+
+    .day-number {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.15;
+    }
+
+    .day-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #365263;
+      background: rgba(27, 107, 119, 0.1);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gift-status-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      z-index: 4;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.92);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .gift-lid-assembly {
+      position: absolute;
+      top: 8px;
+      left: 0;
+      right: 0;
+      height: 26px;
+      z-index: 5;
+      transform-origin: 85% 90%;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .gift-lid-box {
+      position: absolute;
+      inset: 0;
+      background: var(--lid-grad);
+      border-radius: 7px;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+
+    .gift-lid-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      background: linear-gradient(90deg, var(--ribbon-shadow) 0%, var(--ribbon-color) 25%, var(--ribbon-color) 75%, var(--ribbon-shadow) 100%);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .gift-bow-left,
+    .gift-bow-right {
+      width: 21px;
+      height: 16px;
+      background: var(--ribbon-color);
+      border: 2px solid var(--ribbon-shadow);
+      border-radius: 50% 50% 15% 50%;
+      transform: rotate(-16deg);
+      margin-right: -3px;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    }
+
+    .gift-bow-right {
+      border-radius: 50% 50% 50% 15%;
+      transform: rotate(16deg);
+      margin-right: 0;
+      margin-left: -3px;
+    }
+
+    .gift-bow-knot {
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 11px;
+      background: var(--ribbon-color);
+      border: 2px solid var(--ribbon-shadow);
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .gift-day-card.lid-falling .gift-lid-assembly {
+      animation: lidPopAndFall 0.85s cubic-bezier(0.32, 0.08, 0.58, 1) forwards;
+    }
+
+    .gift-day-card.completed:not(.lid-falling) .gift-lid-assembly {
+      display: none;
+    }
+
+    @keyframes lidPopAndFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      22% { transform: translateY(-24px) rotate(-11deg) scale(1.04); opacity: 1; }
+      55% { transform: translate(20px, 44px) rotate(38deg); opacity: 1; }
+      100% { transform: translate(36px, 155px) rotate(82deg) scale(0.92); opacity: 0; }
+    }
+
+    .card-edit-btn {
+      position: absolute;
+      top: 32px;
+      left: 11px;
+      background: #ffffff;
+      border: 1.5px solid #96c7dc;
+      color: var(--primary-dark);
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      z-index: 6;
+      transition: all 0.18s ease;
+    }
+
+    .card-edit-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    /* Модальне вікно */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 19, 31, 0.76);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg, #ffffff 0%, #f4fbff 100%);
+      padding: 26px 22px;
+      border-radius: 22px;
+      max-width: 550px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      border: 2px solid #cbe6f7;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: giftRevealModal 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-content.bonus-theme {
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-color: #38bdf8;
+    }
+
+    .modal-content.stats-modal-content {
+      max-width: 680px;
+    }
+
+    @keyframes giftRevealModal {
+      0% { opacity: 0; transform: scale(0.84) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .password-modal-content,
+    .auth-modal-content {
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .password-modal-content p,
+    .auth-modal-content p {
+      margin: 0 0 14px;
+      color: #365263;
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .recent-students-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #b3d2e3;
+      text-align: left;
+    }
+
+    .recent-students-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #4a6b7c;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .recent-students-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .recent-student-chip {
+      background: #e6f4fa;
+      border: 1px solid #96c7dc;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .recent-student-chip:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .password-actions,
+    .diploma-actions,
+    .editor-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .password-actions button,
+    .diploma-actions button,
+    .editor-actions button {
+      flex: 1;
+      text-align: center;
+      min-width: 130px;
+    }
+
+    .btn-primary-solid {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary-solid:hover {
+      background: var(--primary-dark);
+      transform: none;
+    }
+
+    .btn-secondary-outline {
+      background: #ffffff;
+      color: #415a67;
+      border-color: #b3d2e3;
+    }
+
+    .btn-secondary-outline:hover {
+      background: #eef6fb;
+      transform: none;
+    }
+
+    .btn-gold-solid {
+      background: linear-gradient(135deg, #f6bd28 0%, #e09f10 100%);
+      color: #2b1d00;
+      border-color: #d49206;
+    }
+
+    .btn-gold-solid:hover {
+      background: linear-gradient(135deg, #ffd147 0%, #e8a917 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-music-box {
+      background: linear-gradient(135deg, #d62828 0%, #a61c1c 100%);
+      color: #fff9db;
+      border-color: #ffd43b;
+    }
+
+    .btn-music-box:hover {
+      background: linear-gradient(135deg, #e03131 0%, #b82121 100%);
+      transform: translateY(-1px);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+      border: none;
+      background: #eef6fb;
+      color: #365263;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #dcecf7;
+      transform: rotate(90deg);
+    }
+
+    .modal-edit-trigger {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: #eef6fb;
+      color: var(--primary-dark);
+      border: 1.5px solid #b3d2e3;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-edit-trigger.visible {
+      display: inline-flex;
+    }
+
+    .modal-edit-trigger:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .gift-wrapper {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .gift-box {
+      font-size: 3.4rem;
+      display: inline-block;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
+      animation: giftBounce 1.5s infinite ease-in-out;
+    }
+
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-8px) rotate(-5deg) scale(1.05); }
+      50% { transform: translateY(0) rotate(0deg) scale(1); }
+      75% { transform: translateY(-6px) rotate(5deg) scale(1.05); }
+    }
+
+    #modalDayTitle,
+    #passwordModalTitle,
+    #editorModalTitle,
+    #authModalTitle,
+    #statsModalTitle {
+      margin: 0 0 12px;
+      font-size: 1.28rem;
+      color: var(--primary-dark);
+      text-align: center;
+    }
+
+    #taskText {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      margin: 0 0 18px;
+      background: #ffffff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #d7ebf7;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .text-input,
+    .text-area {
+      padding: 11px 14px;
+      border: 2px solid #b3d2e3;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .text-area {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 107, 119, 0.15);
+    }
+
+    .option-btn {
+      padding: 12px 16px;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option-btn:hover {
+      background: #e4f4f7;
+      transform: translateX(3px);
+    }
+
+    .feedback-msg {
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--accent);
+      min-height: 22px;
+      text-align: center;
+    }
+
+    #explanation {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background-color: #e6f7ec;
+      border-left: 5px solid #2e8b57;
+      border-radius: 12px;
+      display: none;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #16422b;
+    }
+
+    /* Новорічний святковий почесний диплом + музична скринька + друк і завантаження */
+    .diploma {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      display: none;
+      margin-top: 18px;
+      padding: 26px 20px 22px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 26%),
+        radial-gradient(circle at 88% 16%, rgba(255, 232, 148, 0.55) 0%, rgba(255, 232, 148, 0) 30%),
+        linear-gradient(155deg, #fffdf7 0%, #fff4d4 48%, #ffe39e 100%);
+      border: 4px solid #c92a2a;
+      outline: 3px solid #f6bd28;
+      outline-offset: -8px;
+      box-shadow:
+        0 14px 32px rgba(179, 34, 34, 0.25),
+        0 0 24px rgba(246, 189, 40, 0.45),
+        inset 0 0 22px rgba(255, 255, 255, 0.85);
+      animation: diplomaAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes diplomaAppear {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .diploma-garland {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin: -6px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed rgba(201, 42, 42, 0.28);
+      position: relative;
+      z-index: 2;
+    }
+
+    .garland-bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      display: inline-block;
+      animation: holidayBulbGlow 1.6s infinite alternate ease-in-out;
+    }
+
+    .garland-bulb.red { background: #e03131; box-shadow: 0 0 10px #ff6b6b; }
+    .garland-bulb.gold { background: #f59f00; box-shadow: 0 0 10px #ffd43b; animation-delay: 0.4s; }
+    .garland-bulb.green { background: #2b8a3e; box-shadow: 0 0 10px #69db7c; animation-delay: 0.8s; }
+    .garland-bulb.blue { background: #1971c2; box-shadow: 0 0 10px #74c0fc; animation-delay: 1.2s; }
+
+    @keyframes holidayBulbGlow {
+      0% { transform: scale(0.92); opacity: 0.72; }
+      100% { transform: scale(1.14); opacity: 1; }
+    }
+
+    .diploma-corner {
+      position: absolute;
+      font-size: 1.45rem;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
+    }
+    .diploma-corner.tl { top: 12px; left: 13px; }
+    .diploma-corner.tr { top: 12px; right: 13px; }
+    .diploma-corner.bl { bottom: 64px; left: 13px; }
+    .diploma-corner.br { bottom: 64px; right: 13px; }
+
+    .diploma-ribbon-header {
+      display: inline-block;
+      background: linear-gradient(135deg, #d62828 0%, #9e1919 100%);
+      color: #fff9db;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #ffd43b;
+      box-shadow: 0 4px 10px rgba(158, 25, 25, 0.28);
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma-badge {
+      font-size: 2.35rem;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 8px rgba(212, 146, 6, 0.35));
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma h3 {
+      margin: 0 0 8px;
+      color: #8c1d1d;
+      font-size: 1.32rem;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma-recipient-box {
+      margin: 10px 0 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma-recipient-input {
+      padding: 10px 14px;
+      border: 2px solid #d49206;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      text-align: center;
+      width: 100%;
+      max-width: 330px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #16422b;
+      font-weight: 800;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .diploma-recipient-input:focus {
+      outline: none;
+      border-color: #c92a2a;
+      box-shadow: 0 0 0 3px rgba(201, 42, 42, 0.2);
+    }
+
+    .diploma p {
+      margin: 0;
+      color: #2c3e2e;
+      font-weight: 600;
+      line-height: 1.5;
+      font-size: 0.97rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma-seal-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .diploma-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #1b6b43 0%, #11472c 100%);
+      color: #fff9db;
+      border: 2px solid #ffd43b;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(17, 71, 44, 0.25);
+    }
+
+    .diploma-footer-meta {
+      margin-top: 9px;
+      font-size: 0.85rem;
+      color: #8c1d1d;
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Статистика вчителя */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-box-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .stat-box-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4d6b7c;
+      margin-top: 4px;
+    }
+
+    .stats-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .stats-table th {
+      background: #e6f4fa;
+      color: var(--primary-dark);
+      padding: 10px 12px;
+      font-weight: 800;
+      border-bottom: 1.5px solid #cbe6f7;
+    }
+
+    .stats-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #eef6fb;
+      color: #213744;
+      font-weight: 600;
+    }
+
+    .stats-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #eef6fb;
+      color: var(--primary-dark);
+    }
+
+    .stage-pill.finished {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Форма редактора завдань */
+    .editor-field {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .editor-field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 5px;
+    }
+
+    .editor-option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .editor-option-row input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1500;
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #specialDiploma,
+      #specialDiploma * {
+        visibility: visible;
+      }
+
+      #specialDiploma {
+        position: fixed;
+        inset: 12mm;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 32px;
+        border: 7px solid #c92a2a;
+        outline: 4px solid #f6bd28;
+        outline-offset: -12px;
+        border-radius: 24px;
+        background: linear-gradient(155deg, #fffdf7 0%, #fff4d4 52%, #ffe39e 100%) !important;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #specialDiploma h3 {
+        font-size: 24pt;
+        margin-bottom: 14px;
+      }
+
+      #specialDiploma p {
+        font-size: 14pt;
+        max-width: 85%;
+      }
+
+      .diploma-recipient-input {
+        border: none;
+        border-bottom: 2px solid #875000;
+        border-radius: 0;
+        font-size: 18pt;
+        background: transparent;
+      }
+
+      .diploma-actions {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px 10px;
+        padding: 26px 12px 180px;
+      }
+
+      .gift-day-card {
+        height: 124px;
+        margin-top: 10px;
+      }
+
+      .gift-body {
+        left: 4px;
+        right: 4px;
+        top: 21px;
+        padding: 8px 4px 6px;
+      }
+
+      .gift-lid-assembly {
+        height: 21px;
+        top: 6px;
+      }
+
+      .gift-bow {
+        top: -12px;
+        width: 38px;
+        height: 16px;
+      }
+
+      .gift-bow-left,
+      .gift-bow-right {
+        width: 17px;
+        height: 13px;
+      }
+
+      .gift-tag {
+        min-width: 84px;
+        padding: 4px 6px 5px;
+        border-radius: 10px;
+      }
+
+      .card-animal {
+        font-size: 1.15rem;
+      }
+
+      .day-number {
+        font-size: 0.92rem;
+      }
+
+      .day-type {
+        font-size: 0.65rem;
+        padding: 2px 5px;
+      }
+
+      .forest-scene {
+        height: 170px;
+      }
+
+      .moon {
+        width: 52px;
+        height: 52px;
+        top: 84px;
+      }
+
+      .secret-bonus-item {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+      }
+
+      .stats-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Зимовий фон -->
+  <div class="winter-backdrop" aria-hidden="true">
+    <div class="stars-sky"></div>
+    <div class="aurora"></div>
+    <div class="moon"></div>
+
+    <div class="forest-scene">
+      <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="snowHillBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cbe5f6"/>
+            <stop offset="100%" stop-color="#9dc6e0"/>
+          </linearGradient>
+          <linearGradient id="snowHillFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5fbff"/>
+            <stop offset="100%" stop-color="#d5eaf8"/>
+          </linearGradient>
+          <linearGradient id="pineGrad1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#225e58"/>
+            <stop offset="100%" stop-color="#113836"/>
+          </linearGradient>
+          <linearGradient id="pineGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2b7369"/>
+            <stop offset="100%" stop-color="#164542"/>
+          </linearGradient>
+        </defs>
+
+        <path d="M0,165 Q240,115 520,160 T1060,150 T1440,165 L1440,240 L0,240 Z" fill="url(#snowHillBack)"/>
+
+        <g fill="#194a48" opacity="0.85">
+          <polygon points="340,95 315,155 365,155"/>
+          <polygon points="340,75 320,125 360,125"/>
+          <polygon points="560,102 538,158 582,158"/>
+          <polygon points="560,84 542,130 578,130"/>
+          <polygon points="940,98 915,155 965,155"/>
+          <polygon points="940,78 920,126 960,126"/>
+          <polygon points="1095,105 1072,160 1118,160"/>
+        </g>
+
+        <g>
+          <rect x="108" y="172" width="16" height="30" rx="3" fill="#5c3a21"/>
+          <polygon points="116,95 62,182 170,182" fill="url(#pineGrad1)"/>
+          <polygon points="116,65 72,142 160,142" fill="url(#pineGrad2)"/>
+          <polygon points="116,38 82,102 150,102" fill="url(#pineGrad1)"/>
+          <path d="M84,100 Q100,108 116,101 Q132,108 148,100 L141,91 Q116,98 91,91 Z" fill="#f2f9ff"/>
+          <path d="M74,140 Q95,150 116,141 Q137,150 158,140 L150,130 Q116,138 82,130 Z" fill="#f2f9ff"/>
+          <polygon points="116,20 120,30 131,30 122,36 125,46 116,40 107,46 110,36 101,30 112,30" fill="#ffd43b"/>
+          <g class="tree-garland">
+            <circle cx="104" cy="86" r="4" fill="#ff6b6b"/>
+            <circle cx="128" cy="92" r="4" fill="#ffd43b"/>
+            <circle cx="94" cy="124" r="4" fill="#4dabf7"/>
+            <circle cx="118" cy="128" r="4" fill="#ff6b6b"/>
+            <circle cx="138" cy="122" r="4" fill="#69db7c"/>
+            <circle cx="84" cy="164" r="4" fill="#ffd43b"/>
+            <circle cx="110" cy="168" r="4" fill="#4dabf7"/>
+            <circle cx="136" cy="165" r="4" fill="#ff6b6b"/>
+          </g>
+        </g>
+
+        <g>
+          <rect x="1312" y="170" width="16" height="32" rx="3" fill="#5c3a21"/>
+          <polygon points="1320,88 1262,182 1378,182" fill="url(#pineGrad1)"/>
+          <polygon points="1320,56 1274,138 1366,138" fill="url(#pineGrad2)"/>
+          <polygon points="1320,28 1286,96 1354,96" fill="url(#pineGrad1)"/>
+          <path d="M1288,94 Q1304,102 1320,95 Q1336,102 1352,94 L1344,85 Q1320,92 1296,85 Z" fill="#f2f9ff"/>
+          <path d="M1276,136 Q1298,146 1320,137 Q1342,146 1364,136 L1356,126 Q1320,134 1284,126 Z" fill="#f2f9ff"/>
+
+          <g transform="translate(1284, 114)">
+            <ellipse cx="14" cy="18" rx="11" ry="14" fill="#7c5841"/>
+            <ellipse cx="14" cy="20" rx="7" ry="9" fill="#e9d8c8"/>
+            <polygon points="5,6 9,11 11,6" fill="#5c3e2c"/>
+            <polygon points="23,6 19,11 17,6" fill="#5c3e2c"/>
+            <g class="owl-eyes">
+              <circle cx="10" cy="13" r="3.4" fill="#fff3bf"/>
+              <circle cx="18" cy="13" r="3.4" fill="#fff3bf"/>
+              <circle cx="10" cy="13" r="1.6" fill="#1a1a1a"/>
+              <circle cx="18" cy="13" r="1.6" fill="#1a1a1a"/>
+            </g>
+            <polygon points="12,16 16,16 14,20" fill="#f59f00"/>
+          </g>
+        </g>
+
+        <path d="M0,192 Q320,168 680,194 T1440,184 L1440,240 L0,240 Z" fill="url(#snowHillFront)"/>
+
+        <g>
+          <g class="fox-tail">
+            <path d="M215,186 Q182,174 176,192 Q188,204 216,195 Z" fill="#e86f2c"/>
+            <path d="M185,181 Q175,185 176,192 Q183,197 190,194 Z" fill="#ffffff"/>
+          </g>
+          <ellipse cx="232" cy="188" rx="18" ry="12" fill="#e86f2c"/>
+          <rect x="220" y="195" width="5" height="11" rx="2" fill="#3b2618"/>
+          <rect x="238" y="195" width="5" height="11" rx="2" fill="#3b2618"/>
+          <circle cx="248" cy="175" r="11" fill="#e86f2c"/>
+          <polygon points="240,167 243,154 248,165" fill="#e86f2c"/>
+          <polygon points="250,165 256,154 257,168" fill="#e86f2c"/>
+          <path d="M242,177 Q250,184 259,177 Q252,186 242,181 Z" fill="#ffffff"/>
+          <circle cx="251" cy="173" r="1.8" fill="#1a1a1a"/>
+          <circle cx="259" cy="176" r="2.2" fill="#1a1a1a"/>
+        </g>
+
+        <g>
+          <circle cx="1212" cy="193" r="5" fill="#ffffff"/>
+          <ellipse cx="1196" cy="190" rx="15" ry="11" fill="#f8fcff" stroke="#cbe3f2" stroke-width="1.2"/>
+          <circle cx="1184" cy="178" r="9.5" fill="#f8fcff" stroke="#cbe3f2" stroke-width="1.2"/>
+          <g class="bunny-ears">
+            <ellipse cx="1182" cy="162" rx="3.2" ry="10" transform="rotate(-10 1182 162)" fill="#f8fcff" stroke="#cbe3f2" stroke-width="1.2"/>
+            <ellipse cx="1188" cy="162" rx="3.2" ry="10" transform="rotate(8 1188 162)" fill="#f8fcff" stroke="#cbe3f2" stroke-width="1.2"/>
+            <ellipse cx="1182" cy="162" rx="1.4" ry="6" transform="rotate(-10 1182 162)" fill="#f4b8c8"/>
+          </g>
+          <circle cx="1180" cy="176" r="1.7" fill="#1a1a1a"/>
+          <circle cx="1175" cy="179" r="1.8" fill="#f08ca6"/>
+        </g>
+
+        <g transform="translate(720, 182)">
+          <ellipse cx="12" cy="12" rx="10" ry="8.5" fill="#e03131"/>
+          <path d="M4,9 Q12,3 21,10 L26,14 L18,14 Q11,10 4,9 Z" fill="#212529"/>
+          <circle cx="7" cy="9" r="1.4" fill="#ffffff"/>
+          <polygon points="1,10 4,8 4,12" fill="#495057"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 5 таємничих бонусних елементів на фоні -->
+  <div class="secret-bonus-layer" id="secretBonusLayer" aria-label="Таємничі бонусні завдання"></div>
+
+  <!-- Снігопад -->
+  <canvas id="snowCanvas"></canvas>
+
+  <header>
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>🎄 Тварини взимку</h1>
+        <p>Зимовий адвент-календар для 2 класу • Знайди також 5 таємничих сніжинок і слідів!</p>
+      </div>
+      <div class="header-controls">
+        <button class="student-badge-btn" id="studentProfileBtn" type="button" title="Змінити ім'я учня">
+          🧒 <span id="currentStudentNameLabel">Гість</span>
+        </button>
+        <div class="stars-counter" title="Основний рахунок за 24 дні">⭐ Зірочки: <span id="stars">0</span> / 24</div>
+        <div class="bonus-counter" title="Додатковий рахунок за 5 таємничих елементів на фоні">❄️ Бонуси: <span id="bonusStars">0</span> / 5</div>
+        <button class="sound-btn" id="soundToggleBtn" type="button" title="Увімкнути або вимкнути звукові сигнали">🔊 Звук</button>
+        <button class="teacher-mode-btn" id="teacherModeBtn" type="button">Режим учителя</button>
+        <button class="class-code-btn" id="classCodeBtn" type="button" title="Задати або змінити код класу для входу учнів">🔑 Код класу: <span id="headerClassCodeLabel">2-А</span></button>
+        <button class="stats-btn" id="statsBtn" type="button" title="Переглянути статистику проходження учнів">📊 Статистика</button>
+        <button class="reset-btn" id="resetBtn" type="button" title="Скинути прогрес поточного учня">🔄 Скинути</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid-container" id="calendarGrid" aria-label="Адвент-календар подарунків"></main>
+
+  <!-- Модальне вікно авторизації учня по імені та коду класу -->
+  <div class="modal" id="studentAuthModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-content auth-modal-content">
+      <div class="gift-wrapper">
+        <div class="gift-box" aria-hidden="true">⛄</div>
+      </div>
+      <h2 id="authModalTitle">Вітаємо у зимовому лісі!</h2>
+      <p>Впиши своє ім'я (та прізвище) і <strong>код класу</strong>, який повідомив учитель, щоб зберігати зірочки та отримати новорічний диплом.</p>
+      <div class="auth-fields-stack">
+        <div class="auth-field-group">
+          <label for="studentNameInput">Ім'я та прізвище учня:</label>
+          <input type="text" id="studentNameInput" class="text-input" placeholder="Наприклад: Софійка Коваленко" maxlength="50" autocomplete="off">
+        </div>
+        <div class="auth-field-group">
+          <label for="studentClassCodeInput">Код класу:</label>
+          <input type="text" id="studentClassCodeInput" class="text-input" placeholder="Введи код класу..." maxlength="24" autocomplete="off">
+        </div>
+      </div>
+      <div class="feedback-msg" id="authFeedback"></div>
+      <div class="password-actions">
+        <button type="button" class="option-btn btn-primary-solid" id="startStudentBtn">🎄 Почати подорож</button>
+      </div>
+      <div class="recent-students-box" id="recentStudentsBox" style="display:none;">
+        <span class="recent-students-label">Або обери своє ім'я зі списку (потрібно підтвердити код класу):</span>
+        <div class="recent-students-list" id="recentStudentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно завдання (основного або бонусного) -->
+  <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalDayTitle">
+    <div class="modal-content" id="taskModalContent">
+      <button class="modal-edit-trigger" id="modalEditTaskBtn" type="button" title="Редагувати це завдання">✏️ Редагувати</button>
+      <button class="close-btn" id="closeModal" type="button" aria-label="Закрити">&times;</button>
+      <div class="gift-wrapper">
+        <div class="gift-box" id="giftBox" aria-hidden="true">🎁</div>
+      </div>
+      <h2 id="modalDayTitle">День 1</h2>
+      <p id="taskText"></p>
+      <div class="options-container" id="optionsContainer"></div>
+      <div class="feedback-msg" id="feedbackMsg"></div>
+      <div id="explanation"></div>
+
+      <!-- Новорічний почесний диплом із музичною скринькою, друком та завантаженням -->
+      <div class="diploma" id="specialDiploma">
+        <span class="diploma-corner tl" aria-hidden="true">🎄</span>
+        <span class="diploma-corner tr" aria-hidden="true">🎁</span>
+        <span class="diploma-corner bl" aria-hidden="true">❄️</span>
+        <span class="diploma-corner br" aria-hidden="true">🦌</span>
+
+        <div class="diploma-garland" aria-hidden="true">
+          <span class="garland-bulb red"></span>
+          <span class="garland-bulb gold"></span>
+          <span class="garland-bulb green"></span>
+          <span class="garland-bulb blue"></span>
+          <span class="garland-bulb red"></span>
+          <span class="garland-bulb gold"></span>
+          <span class="garland-bulb green"></span>
+          <span class="garland-bulb blue"></span>
+        </div>
+
+        <div class="diploma-ribbon-header">✨ Новорічна відзнака 2026 ✨</div>
+        <div class="diploma-badge">🏆🎄🌟</div>
+        <h3>Почесний диплом: «Друг зимової природи»</h3>
+        <div class="diploma-recipient-box">
+          <input type="text" id="diplomaRecipientInput" class="diploma-recipient-input" placeholder="Впишіть ім'я та прізвище учня..." maxlength="60">
+        </div>
+        <p>Нагороджується за допитливість, доброту, новорічні дива та щиру турботу про лісових звірят і пташок узимку!</p>
+        <div class="diploma-seal-row">
+          <span class="diploma-seal">🎅 Схвалено Дідом Морозом та лісовими звірятами 🐇</span>
+        </div>
+        <div class="diploma-footer-meta">Зимовий адвент-календар «Тварини взимку» • 2 клас</div>
+        <div class="diploma-actions">
+          <button type="button" class="option-btn btn-music-box" id="musicBoxBtn">🎵 Музична скринька</button>
+          <button type="button" class="option-btn btn-secondary-outline" id="printDiplomaBtn">🖨️ Друкувати</button>
+          <button type="button" class="option-btn btn-gold-solid" id="downloadDiplomaBtn">⬇️ Скачати диплом</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно паролю для режиму вчителя -->
+  <div class="modal" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-content password-modal-content">
+      <button class="close-btn" id="closePasswordModal" type="button" aria-label="Закрити">&times;</button>
+      <div class="gift-wrapper">
+        <div class="gift-box" aria-hidden="true">🔐</div>
+      </div>
+      <h2 id="passwordModalTitle">Вхід у режим учителя</h2>
+      <p>Введіть пароль, щоб переглянути статистику класу, відкрити всі подарунки або редагувати завдання.</p>
+      <input type="password" id="teacherPasswordInput" class="text-input" placeholder="Введіть пароль..." autocomplete="off">
+      <div class="feedback-msg" id="passwordFeedback"></div>
+      <div class="password-actions">
+        <button type="button" class="option-btn btn-secondary-outline" id="cancelPasswordBtn">Скасувати</button>
+        <button type="button" class="option-btn btn-primary-solid" id="submitPasswordBtn">Увійти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно налаштування коду класу (для вчителя) -->
+  <div class="modal" id="classCodeModal" role="dialog" aria-modal="true" aria-labelledby="classCodeModalTitle">
+    <div class="modal-content password-modal-content">
+      <button class="close-btn" id="closeClassCodeModal" type="button" aria-label="Закрити">&times;</button>
+      <div class="gift-wrapper">
+        <div class="gift-box" aria-hidden="true">🔑</div>
+      </div>
+      <h2 id="classCodeModalTitle">Код класу для учнів</h2>
+      <p>Учні вводять цей код разом зі своїм іменем під час входу до адвент-календаря. Ви можете змінити його у будь-який момент.</p>
+      <input type="text" id="teacherClassCodeInput" class="text-input" placeholder="Наприклад: 2-А або ЗИМА2026" maxlength="24" autocomplete="off" style="text-align:center;font-weight:800;font-size:1.1rem;">
+      <div class="feedback-msg" id="classCodeFeedback"></div>
+      <div class="password-actions">
+        <button type="button" class="option-btn btn-secondary-outline" id="generateRandomCodeBtn">🎲 Згенерувати</button>
+        <button type="button" class="option-btn btn-primary-solid" id="saveClassCodeBtn">💾 Зберегти код</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно статистики для вчителя -->
+  <div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-content stats-modal-content">
+      <button class="close-btn" id="closeStatsModal" type="button" aria-label="Закрити">&times;</button>
+      <h2 id="statsModalTitle">📊 Статистика проходження учнів</h2>
+
+      <div class="class-code-banner">
+        <span>🔑 Активний код класу: <strong id="statsClassCodeDisplay">2-А</strong></span>
+        <button type="button" class="option-btn btn-secondary-outline" id="statsChangeCodeBtn" style="padding:6px 12px;font-size:0.86rem;">✏️ Змінити код</button>
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-value" id="statTotalStudents">0</div>
+          <div class="stat-box-label">Усього учнів</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-value" id="statCompletedStudents">0</div>
+          <div class="stat-box-label">Повністю пройшли (24/24)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-value" id="statInProgressStudents">0</div>
+          <div class="stat-box-label">У процесі виконання</div>
+        </div>
+      </div>
+
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Учень / Учениця</th>
+              <th>Код класу</th>
+              <th>Основні зірочки</th>
+              <th>Бонуси</th>
+              <th>Поточний етап</th>
+            </tr>
+          </thead>
+          <tbody id="statsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="editor-actions" style="margin-top: 14px;">
+        <button type="button" class="option-btn btn-secondary-outline" id="exportStatsCsvBtn">📥 Скачати таблицю (CSV)</button>
+        <button type="button" class="option-btn btn-primary-solid" id="closeStatsDoneBtn">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно швидкого редактора завдання (для вчителя) -->
+  <div class="modal" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-content">
+      <button class="close-btn" id="closeEditorModal" type="button" aria-label="Закрити">&times;</button>
+      <h2 id="editorModalTitle">✏️ Редагувати завдання (День 1)</h2>
+
+      <div class="editor-field">
+        <label for="editQuestionInput">Текст запитання / завдання:</label>
+        <textarea id="editQuestionInput" class="text-area"></textarea>
+      </div>
+
+      <div class="editor-field" id="editOptionsField" style="display:none;">
+        <label>Варіанти відповіді (позначте правильний):</label>
+        <div id="editOptionsList"></div>
+      </div>
+
+      <div class="editor-field" id="editRiddleField" style="display:none;">
+        <label for="editRiddleInput">Правильні слова-відгадки (через кому):</label>
+        <input type="text" id="editRiddleInput" class="text-input" placeholder="Наприклад: заєць, зайчик">
+      </div>
+
+      <div class="editor-field">
+        <label for="editExplanationInput">Пояснення / пізнавальний факт після відповіді:</label>
+        <textarea id="editExplanationInput" class="text-area"></textarea>
+      </div>
+
+      <div class="feedback-msg" id="editorFeedback"></div>
+
+      <div class="editor-actions">
+        <button type="button" class="option-btn btn-secondary-outline" id="restoreDefaultTaskBtn">↩️ Повернути стандартне</button>
+        <button type="button" class="option-btn btn-primary-solid" id="saveTaskEditBtn">💾 Зберегти зміни</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    const TEACHER_PASSWORD = "2026";
+    const STORAGE_STUDENTS_DB_KEY = "winterAnimalsStudentsDB_v1";
+    const STORAGE_ACTIVE_STUDENT_KEY = "winterAnimalsActiveStudent_v1";
+    const STORAGE_CLASS_CODE_KEY = "winterAnimalsClassCode_v1";
+    const STORAGE_TASKS_KEY = "winterAnimalsCustomTasks24";
+    const STORAGE_SOUND_KEY = "winterAnimalsSoundEnabled";
+
+    const GIFT_THEMES = [
+      "gift-theme-red",
+      "gift-theme-teal",
+      "gift-theme-green",
+      "gift-theme-blue"
+    ];
+
+    // 5 таємничих бонусних елементів на фоні (не входять до основних 24 зірочок)
+    const SECRET_BONUS_TASKS = [
+      {
+        id: "bonus-1",
+        posClass: "secret-pos-1",
+        badgeIcon: "❄️",
+        title: "Таємнича сніжинка №1",
+        question: "Бонусне запитання! Чому сніг хрумтить під ногами у сильний мороз?",
+        options: [
+          "Ламаються крихітні крижані кришталики сніжинок",
+          "Під снігом ховаються комахи",
+          "Сніг тане від кроків"
+        ],
+        answer: 0,
+        explanation: "Вірно! У мороз кришталики льоду стають твердими і з дзвінким хрускотом ламаються під підошвою."
+      },
+      {
+        id: "bonus-2",
+        posClass: "secret-pos-2",
+        badgeIcon: "🌨️",
+        title: "Таємнича сніжинка №2",
+        question: "Бонусне запитання! Скільки промінців зазвичай має справжня сніжинка?",
+        options: ["4 промінці", "6 промінців", "8 промінців"],
+        answer: 1,
+        explanation: "Молодець! Через будову молекули води майже всі сніжинки мають 6 промінців."
+      },
+      {
+        id: "bonus-3",
+        posClass: "secret-pos-3",
+        badgeIcon: "🦊",
+        title: "Таємничий слід лисички",
+        question: "Бонусне запитання! Навіщо лисиці взимку такий пухнастий і довгий хвіст?",
+        options: [
+          "Щоб прикривати носик і лапки від морозу, як ковдрою",
+          "Щоб плавати під льодом",
+          "Щоб збивати шишки з ялинок"
+        ],
+        answer: 0,
+        explanation: "Точно! Згорнувшись клубочком у снігу, лисиця вкриває ніс і лапи теплим хвостом, щоб не замерзнути."
+      },
+      {
+        id: "bonus-4",
+        posClass: "secret-pos-4",
+        badgeIcon: "🐦",
+        title: "Таємничий слід снігура",
+        question: "Бонусне запитання! Чому в морозну погоду пташки сидять на гілках настовбурчившись, ніби пухнасті кульки?",
+        options: [
+          "Вони сердяться на зиму",
+          "Між розпушеним пір'ям затримується тепле повітря",
+          "Так їм легше співати"
+        ],
+        answer: 1,
+        explanation: "Правильно! Повітря між пір'їнками працює як тепла пухова куртка й утримує тепло тіла пташки."
+      },
+      {
+        id: "bonus-5",
+        posClass: "secret-pos-5",
+        badgeIcon: "🐾",
+        title: "Таємничий слід зайчика",
+        question: "Бонусне запитання! Чому в зайця взимку на лапках відростає густа шерсть?",
+        options: [
+          "Щоб не провалюватися у пухкий сніг, ніби на лижах",
+          "Щоб швидше рити нори під землею",
+          "Щоб лазити по деревах"
+        ],
+        answer: 0,
+        explanation: "Супер! Широкі пухнасті лапки працюють як снігоступи й не дають зайчику грузнути у заметах."
+      }
+    ];
+
+    // Базові 24 завдання
+    const DEFAULT_TASKS = [
+      {
+        day: 1,
+        icon: "🐻",
+        type: "Вікторина",
+        question: "Хто з цих тварин впадає в зимову сплячку? Обери правильний варіант.",
+        options: ["Ведмідь", "Заєць", "Вовк"],
+        answer: 0,
+        explanation: "Ведмідь. Взимку ведмеді сплять у барлозі, бо в лісі бракує їжі."
+      },
+      {
+        day: 2,
+        icon: "🐇",
+        type: "Загадка",
+        question: "Влітку сіренький, а взимку біленький. Довгі вуха має, швидко по снігу стрибає. Хто це?",
+        answer: ["заєць", "зайчик"],
+        explanation: "Заєць. Біла шубка допомагає зайчику ховатися від хижаків на снігу."
+      },
+      {
+        day: 3,
+        icon: "🐿️",
+        type: "Правда чи вигадка",
+        question: "Білка взимку спить у дуплі й зовсім не виходить надвір. Це правда чи вигадка?",
+        options: ["Правда", "Вигадка"],
+        answer: 1,
+        explanation: "Вигадка. Білка багато спить у морози, але в теплі дні виходить шукати свої запаси горіхів."
+      },
+      {
+        day: 4,
+        icon: "🐾",
+        type: "Творче завдання",
+        question: "Намалюй на аркуші сліди зайчика або лисички на снігу. Покажи малюнок однокласникам чи батькам.",
+        answer: "виконано",
+        explanation: "Зараховано! Кожна тварина залишає на снігу свій особливий візерунок лапок."
+      },
+      {
+        day: 5,
+        icon: "🐰",
+        type: "Руханка",
+        question: "Пострибай на місці 10 разів, як веселий зайчик, що гріє лапки на морозі!",
+        answer: "виконано",
+        explanation: "Молодець! Рух допомагає швидко зігрітися в холодну погоду."
+      },
+      {
+        day: 6,
+        icon: "🐦",
+        type: "Добра справа",
+        question: "Попроси дорослих допомогти нарізати несолоне сало або яблуко для синичок. Поклади частування у годівничку.",
+        answer: "виконано",
+        explanation: "Дякуємо від пташок! Синички дуже люблять несолоне сало, воно дає їм енергію взимку."
+      },
+      {
+        day: 7,
+        icon: "🐧",
+        type: "Вікторина",
+        question: "Яка пташка прилітає до нас зимувати з півночі й має червоні грудки?",
+        options: ["Снігур", "Ластівка", "Лелека"],
+        answer: 0,
+        explanation: "Снігур. Ластівки та лелеки відлітають у теплі краї, а снігурі прилітають до нас на зимівлю."
+      },
+      {
+        day: 8,
+        icon: "🦔",
+        type: "Загадка",
+        question: "Під землею в теплій нірці спить колючий клубочок. До весни він бачить сни. Хто це?",
+        answer: ["їжак", "їжачок"],
+        explanation: "Їжак. Їжачки впадають у глибоку сплячку під купою листя і снігу."
+      },
+      {
+        day: 9,
+        icon: "🦊",
+        type: "Правда чи вигадка",
+        question: "Лисиця взимку змінює руду шубку на білу. Це правда чи вигадка?",
+        options: ["Правда", "Вигадка"],
+        answer: 1,
+        explanation: "Вигадка. Лисиця залишається рудою, але її хутро стає набагато густішим і теплішим."
+      },
+      {
+        day: 10,
+        icon: "🕊️",
+        type: "Творче завдання",
+        question: "Зліпи з пластиліну або зроби з паперу маленьку зимову пташку — снігура чи синичку.",
+        answer: "виконано",
+        explanation: "Чудова робота! Узимку пташки розпушують пір'я, щоб зберегти тепло."
+      },
+      {
+        day: 11,
+        icon: "🦉",
+        type: "Руханка",
+        question: "Помахай руками, наче велика полярна сова летить над засніженим лісом. Зроби 8 повільних помахів!",
+        answer: "виконано",
+        explanation: "Супер! Полярна сова літає майже безшумно, щоб її не почули мишки під снігом."
+      },
+      {
+        day: 12,
+        icon: "🌻",
+        type: "Добра справа",
+        question: "Насип у годівничку жменю несмаженого насіння соняшника для горобців та синиць.",
+        answer: "виконано",
+        explanation: "Чудово! Смажене й солоне насіння птахам шкідливе, а сире — найкращий обід."
+      },
+      {
+        day: 13,
+        icon: "🐤",
+        type: "Вікторина",
+        question: "Чим харчуються горобці взимку, коли стрибають по снігу біля будинків?",
+        options: ["Травою та ягодами", "Крихтами хліба та насінням", "Комахами"],
+        answer: 1,
+        explanation: "Крихтами хліба та насінням. Люди часто підгодовують горобчиків, допомагаючи їм вижити."
+      },
+      {
+        day: 14,
+        icon: "🦊",
+        type: "Загадка",
+        question: "Руда хвостата мисливиця стрибає у сніг, щоб зловити мишку. Хто це?",
+        answer: ["лисиця", "лисичка"],
+        explanation: "Лисиця. Лисиця має чудовий слух і чує, як миші шарудять глибоко під снігом."
+      },
+      {
+        day: 15,
+        icon: "🦫",
+        type: "Правда чи вигадка",
+        question: "Бобри взимку не сплять, а їдять гілочки, які заготовили восени під водою. Це правда чи вигадка?",
+        options: ["Правда", "Вигадка"],
+        answer: 0,
+        explanation: "Правда. Бобри живуть у теплих хатках і плавають під льодом до своєї підводної комори."
+      },
+      {
+        day: 16,
+        icon: "📖",
+        type: "Творче завдання",
+        question: "Придумай і розкажи коротку казку з 3 речень про те, як звірята святкують зиму в лісі.",
+        answer: "виконано",
+        explanation: "Яка гарна історія! Уява допомагає нам краще розуміти природу."
+      },
+      {
+        day: 17,
+        icon: "🦌",
+        type: "Руханка",
+        question: "Покрокуй високо піднімаючи коліна, ніби лось іде по глибокому снігу. Зроби 10 кроків!",
+        answer: "виконано",
+        explanation: "Браво! Довгі ноги допомагають лосю легко пересуватися по глибоких заметах."
+      },
+      {
+        day: 18,
+        icon: "🏡",
+        type: "Добра справа",
+        question: "Перевір, чи не замело снігом годівничку біля дому чи школи, та обережно очисти її.",
+        answer: "виконано",
+        explanation: "Ти справжній помічник! Пташкам важко дістати їжу з-під товстого шару снігу."
+      },
+      {
+        day: 19,
+        icon: "🐇",
+        type: "Вікторина",
+        question: "Що їсть заєць узимку, коли немає зеленої трави?",
+        options: ["Тільки сніг", "Кору дерев та гілочки", "Горіхи, які заховав"],
+        answer: 1,
+        explanation: "Кору дерев та гілочки. Взимку їжі мало, тому зайці гризуть кору дерев, молоді пагони та гілочки."
+      },
+      {
+        day: 20,
+        icon: "🐺",
+        type: "Загадка",
+        question: "Сірий хижак у лісі блукає, взимку у зграї здобич шукає. Хто це?",
+        answer: ["вовк", "вовчик"],
+        explanation: "Вовк. Взимку вовки об'єднуються у зграї, щоб разом легше було полювати та грітися."
+      },
+      {
+        day: 21,
+        icon: "🐦",
+        type: "Правда чи вигадка",
+        question: "Птахи взимку гинуть більше від голоду, ніж від холоду. Це правда чи вигадка?",
+        options: ["Правда", "Вигадка"],
+        answer: 0,
+        explanation: "Правда. Коли пташка сита, її тепле пір'я надійно захищає її навіть від сильних морозів."
+      },
+      {
+        day: 22,
+        icon: "❄️",
+        type: "Творче завдання",
+        question: "Виріж паперову сніжинку, щоб прикрасити вікно для зимового настрою.",
+        answer: "виконано",
+        explanation: "Дуже красиво! У природі не буває двох однакових сніжинок."
+      },
+      {
+        day: 23,
+        icon: "🦔",
+        type: "Руханка",
+        question: "Згорнися клубочком на стільці чи килимку, як їжачок у нірці, а потім солодко потягнися, ніби настала весна!",
+        answer: "виконано",
+        explanation: "Чудово! Так міцно їжачки сплять аж до самого березня або квітня."
+      },
+      {
+        day: 24,
+        icon: "🎄",
+        type: "Особливий фінал",
+        question: "Створи «Дерево доброти»: намалюй зимове дерево й додай на нього листочки-обіцянки, як допомагатимеш тваринам і птахам узимку. Розкажи друзям про свій улюблений зимовий факт!",
+        answer: "виконано",
+        explanation: "Ти пройшов весь календар і заслужив почесний диплом «Друг зимової природи»!"
+      }
+    ];
+
+    function loadTasks() {
+      const saved = localStorage.getItem(STORAGE_TASKS_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 24) return parsed;
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function loadStudentsDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STUDENTS_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    let tasks = loadTasks();
+    let studentsDB = loadStudentsDB();
+    let activeStudentName = localStorage.getItem(STORAGE_ACTIVE_STUDENT_KEY) || "";
+    let activeClassCode = localStorage.getItem(STORAGE_CLASS_CODE_KEY) || "2-А";
+    let isTeacherMode = false;
+    let isSoundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
+    let currentOpenedDay = null;
+    let currentOpenedBonusId = null;
+    let editingDay = null;
+    let newlyCompletedDay = null;
+    let isMusicBoxPlaying = false;
+    let musicBoxTimers = [];
+    let isAmbientMusicRunning = false;
+    let ambientMusicTimer = null;
+    let ambientStepIndex = 0;
+    let ambientLoopCount = 0;
+
+    function saveStudentsDB() {
+      localStorage.setItem(STORAGE_STUDENTS_DB_KEY, JSON.stringify(studentsDB));
+    }
+
+    function updateClassCodeLabels() {
+      const headerLabel = document.getElementById('headerClassCodeLabel');
+      const statsLabel = document.getElementById('statsClassCodeDisplay');
+      if (headerLabel) headerLabel.textContent = activeClassCode;
+      if (statsLabel) statsLabel.textContent = activeClassCode;
+    }
+
+    function getActiveStudentRecord() {
+      const name = activeStudentName || "Гість";
+      if (!studentsDB[name]) {
+        studentsDB[name] = {
+          name,
+          classCode: activeClassCode,
+          completedDays: [],
+          completedBonuses: [],
+          lastStage: "Щойно розпочав(ла)",
+          updatedAt: new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        };
+        saveStudentsDB();
+      }
+      return studentsDB[name];
+    }
+
+    function setActiveStudent(name, enteredCode = null) {
+      const cleanName = name.trim();
+      if (!cleanName) return;
+      activeStudentName = cleanName;
+      localStorage.setItem(STORAGE_ACTIVE_STUDENT_KEY, activeStudentName);
+      const record = getActiveStudentRecord();
+      if (enteredCode) {
+        record.classCode = enteredCode.trim().toUpperCase();
+        saveStudentsDB();
+      }
+      document.getElementById('currentStudentNameLabel').textContent = activeStudentName;
+      document.getElementById('diplomaRecipientInput').value = activeStudentName;
+      updateStars();
+      renderSecretBonuses();
+      renderCalendar();
+      return record;
+    }
+
+    // М'який синтезатор звуків + новорічна музична скринька (Web Audio API)
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSoftTone(freq, startTime, duration, volume, type = "sine") {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playStarSound(isFinale = false) {
+      if (!isSoundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = isFinale
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+        : [587.33, 739.99, 880.0];
+      notes.forEach((freq, idx) => {
+        playSoftTone(freq, now + idx * 0.085, 0.36, 0.075, "sine");
+      });
+    }
+
+    function playBonusBellSound() {
+      if (!isSoundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [783.99, 987.77, 1174.66, 1567.98].forEach((freq, idx) => {
+        playSoftTone(freq, now + idx * 0.075, 0.42, 0.065, "triangle");
+      });
+    }
+
+    function playGentleErrorSound() {
+      if (!isSoundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      playSoftTone(310, now, 0.16, 0.06, "triangle");
+      playSoftTone(255, now + 0.13, 0.22, 0.06, "triangle");
+    }
+
+    // Тихий фоновий новорічний перелив дзвіночків (челеста + легкий дзвін бубонців)
+    function playBellChimeNote(freq, durationSec, baseVol = 0.014, withSleighJingle = false) {
+      const ctx = getAudioContext();
+      if (!ctx || ctx.state !== "running") return;
+      const now = ctx.currentTime;
+
+      // Основний ніжний тон дзвіночка
+      playSoftTone(freq, now, durationSec * 1.45, baseVol, "sine");
+      // Кришталевий обертон на октаву вище
+      playSoftTone(freq * 2, now, durationSec * 0.85, baseVol * 0.36, "triangle");
+
+      // Легкий дзвін новорічних бубонців (високі мерехтливі обертони)
+      if (withSleighJingle) {
+        [2637.02, 3135.96, 3951.07].forEach((jFreq, idx) => {
+          playSoftTone(jFreq, now + idx * 0.018, 0.14, baseVol * 0.22, "sine");
+        });
+      }
+    }
+
+    // Послідовність тихих новорічних мотивів ("Щедрик" + "Jingle Bells" + зимова колискова дзвіночків)
+    const AMBIENT_NEW_YEAR_SEQUENCE = [
+      // Мотив 1: Ніжний "Щедрик" (4 фрази)
+      [880.00, 0.34, true],  [830.61, 0.18, false], [880.00, 0.18, false], [739.99, 0.36, false],
+      [880.00, 0.34, true],  [830.61, 0.18, false], [880.00, 0.18, false], [739.99, 0.36, false],
+      [880.00, 0.34, true],  [830.61, 0.18, false], [880.00, 0.18, false], [739.99, 0.36, false],
+      [880.00, 0.34, true],  [830.61, 0.18, false], [880.00, 0.18, false], [739.99, 0.62, false],
+
+      // Мотив 2: Легкі новорічні дзвіночки (Jingle Bells у високому регістрі)
+      [659.25, 0.30, true],  [659.25, 0.30, false], [659.25, 0.56, true],
+      [659.25, 0.30, true],  [659.25, 0.30, false], [659.25, 0.56, true],
+      [659.25, 0.30, true],  [783.99, 0.30, false], [523.25, 0.40, true],  [587.33, 0.22, false], [659.25, 0.78, true],
+
+      // Мотив 3: Тихе мерехтіння сніжинок (арпеджіо дзвіночків)
+      [523.25, 0.36, true],  [659.25, 0.36, false], [783.99, 0.36, true],  [1046.50, 0.52, false],
+      [987.77, 0.36, true],  [783.99, 0.36, false], [659.25, 0.36, false], [587.33, 0.72, true]
+    ];
+
+    function scheduleNextAmbientNote() {
+      if (!isAmbientMusicRunning || !isSoundEnabled || document.hidden) return;
+      if (isMusicBoxPlaying) {
+        ambientMusicTimer = setTimeout(scheduleNextAmbientNote, 500);
+        return;
+      }
+
+      const [freq, durSec, jingle] = AMBIENT_NEW_YEAR_SEQUENCE[ambientStepIndex];
+      playBellChimeNote(freq, durSec, 0.013, jingle);
+
+      ambientStepIndex++;
+      let nextDelayMs = Math.round(durSec * 1000);
+
+      if (ambientStepIndex >= AMBIENT_NEW_YEAR_SEQUENCE.length) {
+        ambientStepIndex = 0;
+        ambientLoopCount++;
+        // Невелика затишна пауза між повторами мелодії, щоб музика залишалася ненав'язливою
+        nextDelayMs += 2600;
+      }
+
+      ambientMusicTimer = setTimeout(scheduleNextAmbientNote, nextDelayMs);
+    }
+
+    function startAmbientNewYearMusic() {
+      if (!isSoundEnabled || isAmbientMusicRunning || document.hidden) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().then(() => {
+          if (ctx.state === "running" && isSoundEnabled && !isAmbientMusicRunning) {
+            isAmbientMusicRunning = true;
+            scheduleNextAmbientNote();
+          }
+        }).catch(() => {});
+        return;
+      }
+      isAmbientMusicRunning = true;
+      scheduleNextAmbientNote();
+    }
+
+    function stopAmbientNewYearMusic() {
+      isAmbientMusicRunning = false;
+      if (ambientMusicTimer) {
+        clearTimeout(ambientMusicTimer);
+        ambientMusicTimer = null;
+      }
+    }
+
+    function stopMusicBox() {
+      musicBoxTimers.forEach(id => clearTimeout(id));
+      musicBoxTimers = [];
+      isMusicBoxPlaying = false;
+      const btn = document.getElementById('musicBoxBtn');
+      if (btn) btn.textContent = '🎵 Музична скринька';
+    }
+
+    // Ніжна новорічна мелодія музичної скриньки (Jingle Bells)
+    function playNewYearMusicBox() {
+      if (!isSoundEnabled) {
+        alert("Увімкніть звук у верхній панелі (🔊 Звук), щоб послухати новорічну музичну скриньку!");
+        return;
+      }
+      if (isMusicBoxPlaying) {
+        stopMusicBox();
+        return;
+      }
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      isMusicBoxPlaying = true;
+      const btn = document.getElementById('musicBoxBtn');
+      if (btn) btn.textContent = '⏹️ Зупинити музику';
+
+      // Ноти Jingle Bells (у ля-мажорі / до-мажорі для ніжного звучання шкатулки)
+      const E5 = 659.25, G5 = 783.99, C5 = 523.25, D5 = 587.33, F5 = 698.46;
+      const melody = [
+        [E5, 0.24], [E5, 0.24], [E5, 0.48],
+        [E5, 0.24], [E5, 0.24], [E5, 0.48],
+        [E5, 0.24], [G5, 0.24], [C5, 0.34], [D5, 0.16], [E5, 0.72],
+        [F5, 0.24], [F5, 0.24], [F5, 0.34], [F5, 0.16],
+        [F5, 0.24], [E5, 0.24], [E5, 0.24], [E5, 0.14], [E5, 0.14],
+        [E5, 0.24], [D5, 0.24], [D5, 0.24], [E5, 0.24], [D5, 0.46], [G5, 0.52]
+      ];
+
+      let cursor = ctx.currentTime + 0.05;
+      melody.forEach(([freq, dur]) => {
+        playSoftTone(freq, cursor, dur * 1.15, 0.065, "sine");
+        playSoftTone(freq * 2, cursor, dur * 0.7, 0.018, "triangle");
+        cursor += dur;
+      });
+
+      const totalMs = Math.ceil((cursor - ctx.currentTime) * 1000) + 120;
+      const timerId = setTimeout(() => {
+        stopMusicBox();
+      }, totalMs);
+      musicBoxTimers.push(timerId);
+    }
+
+    const grid = document.getElementById('calendarGrid');
+    const secretBonusLayer = document.getElementById('secretBonusLayer');
+    const modal = document.getElementById('taskModal');
+    const taskModalContent = document.getElementById('taskModalContent');
+    const closeModal = document.getElementById('closeModal');
+    const modalEditTaskBtn = document.getElementById('modalEditTaskBtn');
+    const giftBox = document.getElementById('giftBox');
+    const modalDayTitle = document.getElementById('modalDayTitle');
+    const taskText = document.getElementById('taskText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const explanationDiv = document.getElementById('explanation');
+    const specialDiploma = document.getElementById('specialDiploma');
+    const diplomaRecipientInput = document.getElementById('diplomaRecipientInput');
+    const musicBoxBtn = document.getElementById('musicBoxBtn');
+    const printDiplomaBtn = document.getElementById('printDiplomaBtn');
+    const downloadDiplomaBtn = document.getElementById('downloadDiplomaBtn');
+    const starsSpan = document.getElementById('stars');
+    const bonusStarsSpan = document.getElementById('bonusStars');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const teacherModeBtn = document.getElementById('teacherModeBtn');
+    const classCodeBtn = document.getElementById('classCodeBtn');
+    const statsBtn = document.getElementById('statsBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Модальне вікно коду класу
+    const classCodeModal = document.getElementById('classCodeModal');
+    const closeClassCodeModal = document.getElementById('closeClassCodeModal');
+    const teacherClassCodeInput = document.getElementById('teacherClassCodeInput');
+    const classCodeFeedback = document.getElementById('classCodeFeedback');
+    const generateRandomCodeBtn = document.getElementById('generateRandomCodeBtn');
+    const saveClassCodeBtn = document.getElementById('saveClassCodeBtn');
+    const statsChangeCodeBtn = document.getElementById('statsChangeCodeBtn');
+
+    // Авторизація учня
+    const studentProfileBtn = document.getElementById('studentProfileBtn');
+    const studentAuthModal = document.getElementById('studentAuthModal');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const studentClassCodeInput = document.getElementById('studentClassCodeInput');
+    const startStudentBtn = document.getElementById('startStudentBtn');
+    const authFeedback = document.getElementById('authFeedback');
+    const recentStudentsBox = document.getElementById('recentStudentsBox');
+    const recentStudentsList = document.getElementById('recentStudentsList');
+
+    // Статистика вчителя
+    const statsModal = document.getElementById('statsModal');
+    const closeStatsModal = document.getElementById('closeStatsModal');
+    const closeStatsDoneBtn = document.getElementById('closeStatsDoneBtn');
+    const exportStatsCsvBtn = document.getElementById('exportStatsCsvBtn');
+    const statTotalStudents = document.getElementById('statTotalStudents');
+    const statCompletedStudents = document.getElementById('statCompletedStudents');
+    const statInProgressStudents = document.getElementById('statInProgressStudents');
+    const statsTableBody = document.getElementById('statsTableBody');
+
+    // Пароль учителя
+    const passwordModal = document.getElementById('passwordModal');
+    const closePasswordModal = document.getElementById('closePasswordModal');
+    const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
+    const submitPasswordBtn = document.getElementById('submitPasswordBtn');
+    const teacherPasswordInput = document.getElementById('teacherPasswordInput');
+    const passwordFeedback = document.getElementById('passwordFeedback');
+
+    // Швидкий редактор завдань
+    const editorModal = document.getElementById('editorModal');
+    const closeEditorModal = document.getElementById('closeEditorModal');
+    const editorModalTitle = document.getElementById('editorModalTitle');
+    const editQuestionInput = document.getElementById('editQuestionInput');
+    const editOptionsField = document.getElementById('editOptionsField');
+    const editOptionsList = document.getElementById('editOptionsList');
+    const editRiddleField = document.getElementById('editRiddleField');
+    const editRiddleInput = document.getElementById('editRiddleInput');
+    const editExplanationInput = document.getElementById('editExplanationInput');
+    const editorFeedback = document.getElementById('editorFeedback');
+    const restoreDefaultTaskBtn = document.getElementById('restoreDefaultTaskBtn');
+    const saveTaskEditBtn = document.getElementById('saveTaskEditBtn');
+
+    function openClassCodeModal() {
+      teacherClassCodeInput.value = activeClassCode;
+      classCodeFeedback.textContent = '';
+      classCodeModal.classList.add('open');
+      setTimeout(() => teacherClassCodeInput.focus(), 50);
+    }
+
+    function closeClassCodeDialog() {
+      classCodeModal.classList.remove('open');
+    }
+
+    function saveTeacherClassCode() {
+      const raw = teacherClassCodeInput.value.trim().toUpperCase();
+      if (!raw) {
+        playGentleErrorSound();
+        classCodeFeedback.textContent = "Введіть код класу (наприклад, 2-А або СНІГ26).";
+        teacherClassCodeInput.focus();
+        return;
+      }
+      activeClassCode = raw;
+      localStorage.setItem(STORAGE_CLASS_CODE_KEY, activeClassCode);
+      updateClassCodeLabels();
+      playStarSound(false);
+      closeClassCodeDialog();
+    }
+
+    generateRandomCodeBtn.addEventListener('click', () => {
+      const prefixes = ["ЗИМА", "ЛІС", "СНІГ", "ЗІРКА", "СОВА", "ЗАЄЦЬ"];
+      const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const num = Math.floor(10 + Math.random() * 90);
+      teacherClassCodeInput.value = `${prefix}-${num}`;
+      classCodeFeedback.textContent = "Згенеровано новий код! Натисніть «Зберегти код».";
+    });
+
+    saveClassCodeBtn.addEventListener('click', saveTeacherClassCode);
+    teacherClassCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveTeacherClassCode();
+    });
+    classCodeBtn.addEventListener('click', openClassCodeModal);
+    statsChangeCodeBtn.addEventListener('click', openClassCodeModal);
+    closeClassCodeModal.addEventListener('click', closeClassCodeDialog);
+    classCodeModal.addEventListener('click', (e) => {
+      if (e.target === classCodeModal) closeClassCodeDialog();
+    });
+
+    function openStudentAuthModal() {
+      authFeedback.textContent = '';
+      studentNameInput.value = activeStudentName || '';
+      studentClassCodeInput.value = '';
+      const existingNames = Object.keys(studentsDB);
+      if (existingNames.length > 0) {
+        recentStudentsBox.style.display = 'block';
+        recentStudentsList.innerHTML = '';
+        existingNames.forEach(name => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'recent-student-chip';
+          const rec = studentsDB[name];
+          chip.textContent = `${name} (${rec.completedDays.length}/24 ⭐)`;
+          chip.addEventListener('click', () => {
+            studentNameInput.value = name;
+            authFeedback.textContent = "Тепер введи код класу та натисни «Почати подорож»!";
+            studentClassCodeInput.focus();
+          });
+          recentStudentsList.appendChild(chip);
+        });
+      } else {
+        recentStudentsBox.style.display = 'none';
+      }
+      studentAuthModal.classList.add('open');
+      setTimeout(() => studentNameInput.focus(), 60);
+    }
+
+    function submitStudentAuth() {
+      const nameVal = studentNameInput.value.trim();
+      const codeVal = studentClassCodeInput.value.trim().toUpperCase();
+
+      if (!nameVal) {
+        playGentleErrorSound();
+        authFeedback.textContent = "Будь ласка, впиши своє ім'я!";
+        studentNameInput.focus();
+        return;
+      }
+
+      if (!codeVal) {
+        playGentleErrorSound();
+        authFeedback.textContent = "Введи код класу, який назвав учитель!";
+        studentClassCodeInput.focus();
+        return;
+      }
+
+      if (codeVal !== activeClassCode.trim().toUpperCase()) {
+        playGentleErrorSound();
+        authFeedback.textContent = "Невірний код класу! Перевір літери й цифри та спробуй ще раз.";
+        studentClassCodeInput.focus();
+        return;
+      }
+
+      setActiveStudent(nameVal, codeVal);
+      studentAuthModal.classList.remove('open');
+      playStarSound(false);
+    }
+
+    startStudentBtn.addEventListener('click', submitStudentAuth);
+    studentNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') studentClassCodeInput.focus();
+    });
+    studentClassCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitStudentAuth();
+    });
+    studentProfileBtn.addEventListener('click', openStudentAuthModal);
+
+    function updateSoundButtonUI() {
+      soundToggleBtn.classList.toggle('muted', !isSoundEnabled);
+      soundToggleBtn.textContent = isSoundEnabled ? '🔊 Звук' : '🔇 Без звуку';
+      if (!isSoundEnabled) {
+        stopMusicBox();
+        stopAmbientNewYearMusic();
+      }
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      isSoundEnabled = !isSoundEnabled;
+      localStorage.setItem(STORAGE_SOUND_KEY, String(isSoundEnabled));
+      updateSoundButtonUI();
+      if (isSoundEnabled) {
+        playStarSound(false);
+        startAmbientNewYearMusic();
+      }
+    });
+
+    // Автоматичний запуск тихої фонової музики при першій взаємодії з сайтом та керування видимістю вкладки
+    function unlockAndStartAmbientMusic() {
+      if (isSoundEnabled && !isAmbientMusicRunning) {
+        startAmbientNewYearMusic();
+      }
+    }
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+      document.addEventListener(evtName, unlockAndStartAmbientMusic, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAmbientNewYearMusic();
+      } else if (isSoundEnabled) {
+        startAmbientNewYearMusic();
+      }
+    });
+
+    function updateStars() {
+      const rec = getActiveStudentRecord();
+      starsSpan.textContent = rec.completedDays.length;
+      bonusStarsSpan.textContent = rec.completedBonuses.length;
+    }
+
+    function isDayUnlocked(day) {
+      if (isTeacherMode) return true;
+      const now = new Date();
+      if (now.getMonth() !== 11) return false;
+      return day <= now.getDate();
+    }
+
+    // Рендер 5 таємничих бонусних сніжинок та слідів на фоні
+    function renderSecretBonuses() {
+      const rec = getActiveStudentRecord();
+      secretBonusLayer.innerHTML = '';
+      SECRET_BONUS_TASKS.forEach(bonus => {
+        const isSolved = rec.completedBonuses.includes(bonus.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `secret-bonus-item ${bonus.posClass} ${isSolved ? 'solved' : ''}`;
+        btn.title = isSolved ? `${bonus.title} (Виконано!)` : `Таємнича знахідка! Натисни, щоб відкрити бонусне запитання`;
+        btn.innerHTML = `${bonus.badgeIcon}${isSolved ? '<span class="bonus-check">✓</span>' : ''}`;
+        btn.addEventListener('click', () => openBonusTask(bonus));
+        secretBonusLayer.appendChild(btn);
+      });
+    }
+
+    function openBonusTask(bonus) {
+      currentOpenedDay = null;
+      currentOpenedBonusId = bonus.id;
+      taskModalContent.classList.add('bonus-theme');
+      modalEditTaskBtn.classList.remove('visible');
+      specialDiploma.style.display = 'none';
+      stopMusicBox();
+
+      modalDayTitle.textContent = `❄️ ${bonus.title} (Додатковий бал)`;
+      taskText.textContent = bonus.question;
+      giftBox.textContent = bonus.badgeIcon;
+      optionsContainer.innerHTML = '';
+      feedbackMsg.textContent = '';
+      explanationDiv.style.display = 'none';
+      explanationDiv.textContent = bonus.explanation;
+
+      const rec = getActiveStudentRecord();
+      const alreadySolved = rec.completedBonuses.includes(bonus.id);
+
+      bonus.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.classList.add('option-btn');
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (idx === bonus.answer) {
+            feedbackMsg.textContent = "Чудово! +1 бонусна сніжинка до додаткового рахунку ❄️";
+            explanationDiv.style.display = 'block';
+            if (!rec.completedBonuses.includes(bonus.id)) {
+              rec.completedBonuses.push(bonus.id);
+              rec.updatedAt = new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+              saveStudentsDB();
+              updateStars();
+              renderSecretBonuses();
+            }
+            playBonusBellSound();
+            launchConfetti(false);
+          } else {
+            playGentleErrorSound();
+            feedbackMsg.textContent = "Не зовсім так! Спробуй інший варіант.";
+          }
+        });
+        optionsContainer.appendChild(btn);
+      });
+
+      if (alreadySolved) {
+        explanationDiv.style.display = 'block';
+        feedbackMsg.textContent = "Цей таємничий бонус уже знайдено ❄️";
+      }
+
+      modal.classList.add('open');
+    }
+
+    function renderCalendar(animateLidForDay = null) {
+      const rec = getActiveStudentRecord();
+      grid.innerHTML = '';
+      tasks.forEach((task, idx) => {
+        const card = document.createElement('div');
+        card.classList.add('gift-day-card');
+        card.dataset.day = String(task.day);
+        card.style.animationDelay = `${idx * 0.025}s`;
+
+        if (task.day === 24) {
+          card.classList.add('gift-theme-gold');
+        } else {
+          card.classList.add(GIFT_THEMES[idx % GIFT_THEMES.length]);
+        }
+
+        const unlocked = isDayUnlocked(task.day);
+        const done = rec.completedDays.includes(task.day);
+
+        if (!unlocked) card.classList.add('locked');
+        if (done) card.classList.add('completed');
+
+        if (animateLidForDay === task.day) {
+          card.classList.add('lid-falling');
+          setTimeout(() => {
+            card.classList.remove('lid-falling');
+          }, 880);
+        }
+
+        const statusIcon = !unlocked ? '🔒' : (done ? '⭐' : '');
+
+        card.innerHTML = `
+          <div class="gift-lid-assembly" aria-hidden="true">
+            <div class="gift-bow">
+              <div class="gift-bow-left"></div>
+              <div class="gift-bow-right"></div>
+              <div class="gift-bow-knot"></div>
+            </div>
+            <div class="gift-lid-box"></div>
+          </div>
+          <div class="gift-body">
+            <div class="gift-box-rim" aria-hidden="true"></div>
+            <div class="gift-inner-glow" aria-hidden="true"></div>
+            <div class="gift-tag">
+              <div class="card-animal">${task.icon || '❄️'}</div>
+              <div class="day-number">${task.day} грудня</div>
+              <div class="day-type">${task.type}</div>
+            </div>
+          </div>
+          ${statusIcon ? `<div class="gift-status-badge">${statusIcon}</div>` : ''}
+        `;
+
+        if (isTeacherMode) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'card-edit-btn';
+          editBtn.title = `Редагувати завдання на ${task.day} грудня`;
+          editBtn.textContent = '✏️';
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openTaskEditor(task.day);
+          });
+          card.appendChild(editBtn);
+        }
+
+        card.addEventListener('click', () => {
+          if (!unlocked) {
+            playGentleErrorSound();
+            alert(`Подарунок на ${task.day} грудня відкриється у свій день або в «Режимі учителя».`);
+            return;
+          }
+          openTask(task);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openTask(task) {
+      currentOpenedDay = task.day;
+      currentOpenedBonusId = null;
+      taskModalContent.classList.remove('bonus-theme');
+      stopMusicBox();
+
+      modalDayTitle.textContent = `${task.day} грудня — ${task.type}`;
+      taskText.textContent = task.question;
+      giftBox.textContent = task.day === 24 ? '🎄' : (task.icon || '🎁');
+      optionsContainer.innerHTML = '';
+      feedbackMsg.textContent = '';
+      explanationDiv.style.display = 'none';
+      explanationDiv.textContent = task.explanation;
+      specialDiploma.style.display = 'none';
+      modalEditTaskBtn.classList.toggle('visible', isTeacherMode);
+
+      const rec = getActiveStudentRecord();
+      const alreadyDone = rec.completedDays.includes(task.day);
+
+      if (task.type === "Вікторина" || task.type === "Правда чи вигадка") {
+        task.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.classList.add('option-btn');
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            if (idx === task.answer) {
+              completeTask(task, "Правильно! Тримай зірочку ⭐");
+            } else {
+              playGentleErrorSound();
+              feedbackMsg.textContent = "Спробуй ще раз! Уважно прочитай запитання.";
+            }
+          });
+          optionsContainer.appendChild(btn);
+        });
+      } else if (task.type === "Загадка") {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.classList.add('text-input');
+        input.placeholder = 'Впиши відповідь одним словом...';
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.classList.add('option-btn');
+        checkBtn.textContent = 'Перевірити відповідь';
+
+        const handleCheck = () => {
+          const userVal = input.value.trim().toLowerCase();
+          const accepted = Array.isArray(task.answer) ? task.answer : [task.answer];
+          if (accepted.includes(userVal)) {
+            completeTask(task, "Влучно! Відповідь вірна ⭐");
+          } else {
+            playGentleErrorSound();
+            feedbackMsg.textContent = "Підказка: подумай ще трохи і перевір написання слова.";
+          }
+        };
+
+        checkBtn.addEventListener('click', handleCheck);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleCheck();
+        });
+
+        optionsContainer.appendChild(input);
+        optionsContainer.appendChild(checkBtn);
+      } else {
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.classList.add('option-btn');
+        doneBtn.textContent = task.day === 24 ? 'Отримати почесний диплом і зірочку! 🏆' : 'Я виконав(ла) завдання! ✨';
+        doneBtn.addEventListener('click', () => {
+          completeTask(task, "Чудово! Завдання зараховано ⭐");
+        });
+        optionsContainer.appendChild(doneBtn);
+      }
+
+      if (alreadyDone) {
+        explanationDiv.style.display = 'block';
+        feedbackMsg.textContent = "Це завдання вже виконано ⭐";
+        if (task.day === 24) {
+          if (!diplomaRecipientInput.value.trim() && activeStudentName) {
+            diplomaRecipientInput.value = activeStudentName;
+          }
+          specialDiploma.style.display = 'block';
+        }
+      }
+
+      modal.classList.add('open');
+    }
+
+    function completeTask(task, successText) {
+      feedbackMsg.textContent = successText;
+      explanationDiv.style.display = 'block';
+      const rec = getActiveStudentRecord();
+
+      if (!rec.completedDays.includes(task.day)) {
+        rec.completedDays.push(task.day);
+        rec.completedDays.sort((a, b) => a - b);
+        rec.lastStage = rec.completedDays.length === 24
+          ? "Фінал пройдено (24/24)"
+          : `День ${task.day} (${task.type})`;
+        rec.updatedAt = new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        saveStudentsDB();
+        updateStars();
+        newlyCompletedDay = task.day;
+        renderCalendar(task.day);
+      }
+
+      if (task.day === 24) {
+        if (!diplomaRecipientInput.value.trim() && activeStudentName) {
+          diplomaRecipientInput.value = activeStudentName;
+        }
+        specialDiploma.style.display = 'block';
+        playStarSound(true);
+        setTimeout(() => {
+          if (isSoundEnabled && specialDiploma.style.display === 'block') {
+            playNewYearMusicBox();
+          }
+        }, 550);
+        launchConfetti(true);
+      } else {
+        playStarSound(false);
+        launchConfetti(false);
+      }
+    }
+
+    function closeTaskModal() {
+      modal.classList.remove('open');
+      stopMusicBox();
+      if (newlyCompletedDay !== null) {
+        const dayToAnimate = newlyCompletedDay;
+        newlyCompletedDay = null;
+        renderCalendar(dayToAnimate);
+      }
+    }
+
+    musicBoxBtn.addEventListener('click', playNewYearMusicBox);
+
+    printDiplomaBtn.addEventListener('click', () => {
+      window.print();
+    });
+
+    downloadDiplomaBtn.addEventListener('click', () => {
+      const rec = getActiveStudentRecord();
+      const recipientName = diplomaRecipientInput.value.trim() || activeStudentName || "Юний дослідник природи";
+      const diplomaCanvas = document.createElement('canvas');
+      diplomaCanvas.width = 1400;
+      diplomaCanvas.height = 990;
+      const dCtx = diplomaCanvas.getContext('2d');
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      const bgGrad = dCtx.createLinearGradient(0, 0, 1400, 990);
+      bgGrad.addColorStop(0, '#fffef9');
+      bgGrad.addColorStop(0.5, '#fff4d4');
+      bgGrad.addColorStop(1, '#ffe099');
+      dCtx.fillStyle = bgGrad;
+      dCtx.fillRect(0, 0, 1400, 990);
+
+      dCtx.fillStyle = 'rgba(201, 42, 42, 0.08)';
+      dCtx.font = '56px Segoe UI, sans-serif';
+      [[115, 225], [1235, 225], [125, 795], [1225, 795], [260, 165], [1100, 165]].forEach(([sx, sy]) => {
+        dCtx.fillText('❄️', sx, sy);
+      });
+
+      dCtx.strokeStyle = '#c92a2a';
+      dCtx.lineWidth = 16;
+      drawRoundedRect(dCtx, 36, 36, 1328, 918, 28);
+      dCtx.stroke();
+
+      dCtx.strokeStyle = '#e09f10';
+      dCtx.lineWidth = 6;
+      drawRoundedRect(dCtx, 58, 58, 1284, 874, 20);
+      dCtx.stroke();
+
+      dCtx.strokeStyle = '#1b6b43';
+      dCtx.lineWidth = 2.5;
+      drawRoundedRect(dCtx, 72, 72, 1256, 846, 14);
+      dCtx.stroke();
+
+      dCtx.strokeStyle = '#2b4c3f';
+      dCtx.lineWidth = 3;
+      dCtx.beginPath();
+      dCtx.moveTo(140, 102);
+      dCtx.quadraticCurveTo(700, 146, 1260, 102);
+      dCtx.stroke();
+
+      const bulbColors = ['#e03131', '#f59f00', '#2b8a3e', '#1971c2'];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const bx = 140 + (1260 - 140) * t;
+        const by = 102 + 4 * t * (1 - t) * 22;
+        dCtx.fillStyle = bulbColors[i % bulbColors.length];
+        dCtx.beginPath();
+        dCtx.ellipse(bx, by + 11, 7, 11, 0, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+
+      dCtx.textAlign = 'center';
+      dCtx.font = '68px Segoe UI, sans-serif';
+      dCtx.fillText('🎄', 142, 175);
+      dCtx.fillText('🎁', 1258, 175);
+      dCtx.fillText('⛄', 142, 875);
+      dCtx.fillText('🦌', 1258, 875);
+
+      const ribbonGrad = dCtx.createLinearGradient(470, 145, 930, 195);
+      ribbonGrad.addColorStop(0, '#d62828');
+      ribbonGrad.addColorStop(1, '#9e1919');
+      dCtx.fillStyle = ribbonGrad;
+      drawRoundedRect(dCtx, 470, 148, 460, 44, 22);
+      dCtx.fill();
+      dCtx.strokeStyle = '#ffd43b';
+      dCtx.lineWidth = 3;
+      dCtx.stroke();
+
+      dCtx.fillStyle = '#fff9db';
+      dCtx.font = 'bold 22px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('✨ НОВОРІЧНА ВІДЗНАКА • 2026 ✨', 700, 178);
+
+      dCtx.font = '66px Segoe UI, sans-serif';
+      dCtx.fillText('🏆', 700, 265);
+
+      dCtx.fillStyle = '#8c1d1d';
+      dCtx.font = 'bold 54px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('ПОЧЕСНИЙ ДИПЛОМ', 700, 342);
+
+      dCtx.fillStyle = '#1b6b43';
+      dCtx.font = 'bold 34px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('«Друг зимової природи»', 700, 398);
+
+      dCtx.fillStyle = '#4a3400';
+      dCtx.font = '26px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('Цим святковим дипломом нагороджується', 700, 468);
+
+      dCtx.fillStyle = '#104952';
+      dCtx.font = 'bold 48px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText(recipientName, 700, 540);
+
+      dCtx.strokeStyle = '#c92a2a';
+      dCtx.lineWidth = 3;
+      dCtx.beginPath();
+      dCtx.moveTo(320, 562);
+      dCtx.lineTo(1080, 562);
+      dCtx.stroke();
+
+      dCtx.fillStyle = '#2c3e2e';
+      dCtx.font = '27px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('за успішне проходження новорічного адвент-календаря «Тварини взимку»,', 700, 626);
+      dCtx.fillText('кмітливість, доброту та щиру турботу про лісових звірят і пташок!', 700, 670);
+
+      dCtx.fillStyle = '#1b6b43';
+      drawRoundedRect(dCtx, 380, 708, 640, 52, 26);
+      dCtx.fill();
+      dCtx.strokeStyle = '#ffd43b';
+      dCtx.lineWidth = 3;
+      dCtx.stroke();
+
+      dCtx.fillStyle = '#fff9db';
+      dCtx.font = 'bold 25px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText(`⭐ Зірочок: ${rec.completedDays.length}/24  •  ❄️ Бонусів: ${rec.completedBonuses.length}/5`, 700, 743);
+
+      dCtx.fillStyle = '#8c1d1d';
+      dCtx.font = 'bold 23px Segoe UI, Tahoma, sans-serif';
+      dCtx.fillText('🎄 2 клас • Новорічна природознавча подорож • 2026 🎄', 700, 855);
+
+      const link = document.createElement('a');
+      link.download = `Новорічний_диплом_Друг_зимової_природи_${recipientName.replace(/\s+/g, '_')}.png`;
+      link.href = diplomaCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    closeModal.addEventListener('click', closeTaskModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeTaskModal();
+      }
+    });
+
+    modalEditTaskBtn.addEventListener('click', () => {
+      if (currentOpenedDay !== null) {
+        openTaskEditor(currentOpenedDay);
+      }
+    });
+
+    // Статистика вчителя
+    function openTeacherStatsModal() {
+      const allStudents = Object.values(studentsDB);
+      const completedCount = allStudents.filter(s => s.completedDays.length >= 24).length;
+      const inProgressCount = allStudents.length - completedCount;
+
+      statTotalStudents.textContent = String(allStudents.length);
+      statCompletedStudents.textContent = String(completedCount);
+      statInProgressStudents.textContent = String(inProgressCount);
+
+      statsTableBody.innerHTML = '';
+      updateClassCodeLabels();
+      if (allStudents.length === 0) {
+        statsTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#5a788a;padding:18px;">Поки що жоден учень не розпочав тестування.</td></tr>`;
+      } else {
+        allStudents
+          .sort((a, b) => b.completedDays.length - a.completedDays.length)
+          .forEach(student => {
+            const isFinished = student.completedDays.length >= 24;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${student.name}</td>
+              <td><strong>${student.classCode || activeClassCode}</strong></td>
+              <td>⭐ ${student.completedDays.length} / 24</td>
+              <td>❄️ ${student.completedBonuses.length} / 5</td>
+              <td><span class="stage-pill ${isFinished ? 'finished' : ''}">${student.lastStage || 'Початок'}</span></td>
+            `;
+            statsTableBody.appendChild(tr);
+          });
+      }
+
+      statsModal.classList.add('open');
+    }
+
+    statsBtn.addEventListener('click', openTeacherStatsModal);
+    closeStatsModal.addEventListener('click', () => statsModal.classList.remove('open'));
+    closeStatsDoneBtn.addEventListener('click', () => statsModal.classList.remove('open'));
+    statsModal.addEventListener('click', (e) => {
+      if (e.target === statsModal) statsModal.classList.remove('open');
+    });
+
+    exportStatsCsvBtn.addEventListener('click', () => {
+      const allStudents = Object.values(studentsDB);
+      const rows = [
+        ["Ім'я учня", "Код класу", "Основні зірочки (з 24)", "Бонусні сніжинки (з 5)", "Поточний етап", "Останнє оновлення"]
+      ];
+      allStudents.forEach(s => {
+        rows.push([
+          `"${s.name.replace(/"/g, '""')}"`,
+          `"${(s.classCode || activeClassCode).replace(/"/g, '""')}"`,
+          s.completedDays.length,
+          s.completedBonuses.length,
+          `"${(s.lastStage || '').replace(/"/g, '""')}"`,
+          `"${(s.updatedAt || '').replace(/"/g, '""')}"`
+        ]);
+      });
+      const csvContent = "﻿" + rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Статистика_Тварини_взимку_2_клас.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Швидкий редактор завдань для вчителя
+    function openTaskEditor(day) {
+      const task = tasks.find(t => t.day === day);
+      if (!task) return;
+
+      editingDay = day;
+      editorModalTitle.textContent = `✏️ Редагувати завдання (${day} грудня — ${task.type})`;
+      editQuestionInput.value = task.question;
+      editExplanationInput.value = task.explanation;
+      editorFeedback.textContent = '';
+
+      editOptionsField.style.display = 'none';
+      editRiddleField.style.display = 'none';
+      editOptionsList.innerHTML = '';
+
+      if (task.type === "Вікторина" || task.type === "Правда чи вигадка") {
+        editOptionsField.style.display = 'block';
+        task.options.forEach((optText, idx) => {
+          const row = document.createElement('div');
+          row.className = 'editor-option-row';
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'correctOptionRadio';
+          radio.value = String(idx);
+          radio.checked = idx === task.answer;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = optText;
+          input.dataset.optIndex = String(idx);
+
+          row.appendChild(radio);
+          row.appendChild(input);
+          editOptionsList.appendChild(row);
+        });
+      } else if (task.type === "Загадка") {
+        editRiddleField.style.display = 'block';
+        const answersArr = Array.isArray(task.answer) ? task.answer : [task.answer];
+        editRiddleInput.value = answersArr.join(', ');
+      }
+
+      editorModal.classList.add('open');
+    }
+
+    function closeTaskEditor() {
+      editorModal.classList.remove('open');
+      editingDay = null;
+    }
+
+    saveTaskEditBtn.addEventListener('click', () => {
+      if (editingDay === null) return;
+      const taskIdx = tasks.findIndex(t => t.day === editingDay);
+      if (taskIdx === -1) return;
+
+      const updatedTask = { ...tasks[taskIdx] };
+      const newQuestion = editQuestionInput.value.trim();
+      const newExplanation = editExplanationInput.value.trim();
+
+      if (!newQuestion) {
+        editorFeedback.textContent = 'Текст запитання не може бути порожнім.';
+        return;
+      }
+
+      updatedTask.question = newQuestion;
+      updatedTask.explanation = newExplanation || updatedTask.explanation;
+
+      if (updatedTask.type === "Вікторина" || updatedTask.type === "Правда чи вигадка") {
+        const optionInputs = editOptionsList.querySelectorAll('input[type="text"]');
+        const checkedRadio = editOptionsList.querySelector('input[type="radio"]:checked');
+        const newOptions = Array.from(optionInputs).map(inp => inp.value.trim());
+
+        if (newOptions.some(o => !o)) {
+          editorFeedback.textContent = 'Заповніть усі варіанти відповіді.';
+          return;
+        }
+
+        updatedTask.options = newOptions;
+        updatedTask.answer = checkedRadio ? Number(checkedRadio.value) : 0;
+      } else if (updatedTask.type === "Загадка") {
+        const words = editRiddleInput.value
+          .split(',')
+          .map(w => w.trim().toLowerCase())
+          .filter(Boolean);
+
+        if (words.length === 0) {
+          editorFeedback.textContent = 'Вкажіть хоча б одне слово-відгадку.';
+          return;
+        }
+        updatedTask.answer = words;
+      }
+
+      tasks[taskIdx] = updatedTask;
+      localStorage.setItem(STORAGE_TASKS_KEY, JSON.stringify(tasks));
+      renderCalendar();
+
+      if (modal.classList.contains('open') && currentOpenedDay === editingDay) {
+        openTask(updatedTask);
+      }
+
+      closeTaskEditor();
+    });
+
+    restoreDefaultTaskBtn.addEventListener('click', () => {
+      if (editingDay === null) return;
+      const defTask = DEFAULT_TASKS.find(t => t.day === editingDay);
+      const taskIdx = tasks.findIndex(t => t.day === editingDay);
+      if (!defTask || taskIdx === -1) return;
+
+      tasks[taskIdx] = JSON.parse(JSON.stringify(defTask));
+      localStorage.setItem(STORAGE_TASKS_KEY, JSON.stringify(tasks));
+      renderCalendar();
+
+      if (modal.classList.contains('open') && currentOpenedDay === editingDay) {
+        openTask(tasks[taskIdx]);
+      }
+
+      openTaskEditor(editingDay);
+      editorFeedback.textContent = 'Відновлено початковий текст завдання.';
+    });
+
+    closeEditorModal.addEventListener('click', closeTaskEditor);
+    editorModal.addEventListener('click', (e) => {
+      if (e.target === editorModal) closeTaskEditor();
+    });
+
+    // Режим учителя та пароль
+    function setTeacherMode(enabled) {
+      isTeacherMode = enabled;
+      teacherModeBtn.classList.toggle('active', isTeacherMode);
+      teacherModeBtn.textContent = isTeacherMode ? 'Режим учителя: УВІМК.' : 'Режим учителя';
+      classCodeBtn.classList.toggle('visible', isTeacherMode);
+      statsBtn.classList.toggle('visible', isTeacherMode);
+      resetBtn.classList.toggle('visible', isTeacherMode);
+      modalEditTaskBtn.classList.toggle('visible', isTeacherMode && modal.classList.contains('open') && currentOpenedDay !== null);
+      updateClassCodeLabels();
+      renderCalendar();
+    }
+
+    function openPasswordModal() {
+      teacherPasswordInput.value = '';
+      passwordFeedback.textContent = '';
+      passwordModal.classList.add('open');
+      setTimeout(() => teacherPasswordInput.focus(), 50);
+    }
+
+    function closePasswordDialog() {
+      passwordModal.classList.remove('open');
+    }
+
+    function verifyTeacherPassword() {
+      const entered = teacherPasswordInput.value.trim();
+      if (entered === TEACHER_PASSWORD) {
+        closePasswordDialog();
+        setTeacherMode(true);
+        playStarSound(false);
+      } else {
+        playGentleErrorSound();
+        passwordFeedback.textContent = 'Невірний пароль! Спробуйте ще раз.';
+        teacherPasswordInput.value = '';
+        teacherPasswordInput.focus();
+      }
+    }
+
+    teacherModeBtn.addEventListener('click', () => {
+      if (isTeacherMode) {
+        setTeacherMode(false);
+      } else {
+        openPasswordModal();
+      }
+    });
+
+    submitPasswordBtn.addEventListener('click', verifyTeacherPassword);
+    closePasswordModal.addEventListener('click', closePasswordDialog);
+    cancelPasswordBtn.addEventListener('click', closePasswordDialog);
+
+    passwordModal.addEventListener('click', (e) => {
+      if (e.target === passwordModal) {
+        closePasswordDialog();
+      }
+    });
+
+    teacherPasswordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        verifyTeacherPassword();
+      } else if (e.key === 'Escape') {
+        closePasswordDialog();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      const rec = getActiveStudentRecord();
+      if (confirm(`Скинути зірочки та бонуси для учня «${rec.name}»?`)) {
+        rec.completedDays = [];
+        rec.completedBonuses = [];
+        rec.lastStage = "Скинуто вчителем";
+        newlyCompletedDay = null;
+        saveStudentsDB();
+        updateStars();
+        modal.classList.remove('open');
+        renderSecretBonuses();
+        renderCalendar();
+      }
+    });
+
+    // Анімація плавного снігопаду на фоні
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function initSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = window.innerWidth < 600 ? 55 : 95;
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3.2 + 1.2,
+        vy: Math.random() * 1.1 + 0.45,
+        vx: (Math.random() - 0.5) * 0.5,
+        sway: Math.random() * Math.PI * 2,
+        opacity: Math.random() * 0.55 + 0.35
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowflakes.forEach(s => {
+        s.y += s.vy;
+        s.sway += 0.015;
+        s.x += Math.sin(s.sway) * 0.45 + s.vx;
+
+        if (s.y > snowCanvas.height + 5) {
+          s.y = -5;
+          s.x = Math.random() * snowCanvas.width;
+        }
+        if (s.x > snowCanvas.width + 5) s.x = -5;
+        if (s.x < -5) s.x = snowCanvas.width + 5;
+
+        snowCtx.beginPath();
+        snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+        snowCtx.fill();
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', initSnow);
+    initSnow();
+    animateSnow();
+
+    // Конфеті
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let animFrame = null;
+    let stopTimer = null;
+
+    function launchConfetti(isDoubleGold) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      if (stopTimer) clearTimeout(stopTimer);
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = 'block';
+
+      const count = isDoubleGold ? 230 : 110;
+      const palette = isDoubleGold
+        ? ['#ffd700', '#ffbe0b', '#fb8500', '#fff3b0', '#e06d53']
+        : ['#e06d53', '#2b7a78', '#ffd43b', '#69db7c', '#4dabf7'];
+
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 6 + 3,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 2.2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.12
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 12) {
+            p.y = -12;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        animFrame = requestAnimationFrame(frame);
+      }
+
+      frame();
+      stopTimer = setTimeout(() => {
+        cancelAnimationFrame(animFrame);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'none';
+      }, isDoubleGold ? 4800 : 2800);
+    }
+
+    // Ініціалізація при старті
+    updateSoundButtonUI();
+    updateClassCodeLabels();
+    if (activeStudentName) {
+      setActiveStudent(activeStudentName);
+    } else {
+      updateStars();
+      renderSecretBonuses();
+      renderCalendar();
+      openStudentAuthModal();
+    }
+    if (isSoundEnabled) {
+      startAmbientNewYearMusic();
+    }
+  </script>
+</body>
+</html>
